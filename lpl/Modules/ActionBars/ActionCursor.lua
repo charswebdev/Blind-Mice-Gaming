@@ -32,6 +32,13 @@ local function EnsurePickupFrame()
     pickupFrame.icon = icon
 
     pickupFrame:SetScript("OnUpdate", function(self)
+        local pending = LPL.ActionBarCursor.pending
+        if pending and pending.useWowCursor and GetCursorInfo and not GetCursorInfo() then
+            LPL.ActionBarCursor.pending = nil
+            LPL.ActionBarCursor.wowCursorPickup = false
+            self:Hide()
+            return
+        end
         local x, y = GetCursorPosition()
         local scale = UIParent:GetEffectiveScale()
         self:ClearAllPoints()
@@ -54,6 +61,7 @@ function LPL.ActionBarCursor:ShowPickupVisual(action)
     end
 
     local frame = EnsurePickupFrame()
+    frame:SetAlpha(1)
     frame.icon:SetTexture(iconTexture)
     frame:Show()
 end
@@ -74,7 +82,16 @@ function LPL.ActionBarCursor:Clear()
 end
 
 function LPL.ActionBarCursor:HasPickup()
-    return self.pending ~= nil
+    local pending = self.pending
+    if not pending then
+        return false
+    end
+    if pending.useWowCursor and GetCursorInfo and not GetCursorInfo() then
+        self.pending = nil
+        self:HidePickupVisual()
+        return false
+    end
+    return true
 end
 
 function LPL.ActionBarCursor:IsPendingFrom(slotID, isPet)
@@ -97,24 +114,50 @@ function LPL.ActionBarCursor:PickupFromDraft(draftSet, slotID, isPet)
     }
     codec:ClearSlotAction(draftSet, slotID, isPet)
 
-    -- Put the action on the real cursor so it can be dropped on Blizzard bars.
-    -- If that succeeds, do not keep an LPL-only pending pickup: the game cursor
-    -- is what both LPL slots and live bars will receive.
+    -- Keep the source slot on the pending pickup so a drop on another filled
+    -- slot can swap. The game cursor is also set when the client allows it.
     if LPL.ActionBarActivate and LPL.ActionBarActivate.PickupAction then
         LPL.ActionBarActivate:PickupAction(action)
         if GetCursorInfo and GetCursorInfo() then
-            self.pending = nil
-            self.wowCursorPickup = false
-            self:HidePickupVisual()
+            self.pending.useWowCursor = true
+            self.wowCursorPickup = true
+            local frame = EnsurePickupFrame()
+            frame:SetAlpha(0)
+            frame:Show()
             return true
         end
     end
 
+    self.pending.useWowCursor = false
+    local frame = EnsurePickupFrame()
+    frame:SetAlpha(1)
     self:ShowPickupVisual(self.pending.action)
     return true
 end
 
+function LPL.ActionBarCursor:HoldDisplaced(action)
+    if not action or not action.type then
+        return
+    end
+    self.pending = {
+        action = CopyTable(action),
+    }
+    self.wowCursorPickup = false
+    if LPL.ActionBarActivate and LPL.ActionBarActivate.PickupAction then
+        LPL.ActionBarActivate:PickupAction(action)
+        if GetCursorInfo and GetCursorInfo() then
+            self.pending = nil
+            self.wowCursorPickup = true
+            self:HidePickupVisual()
+            return
+        end
+    end
+    self:ShowPickupVisual(action)
+end
+
 function LPL.ActionBarCursor:PlaceOnSlot(draftSet, slotID, isPet)
+    self:HasPickup()
+
     local newAction
     local sourceSlot
     local sourceIsPet
@@ -156,16 +199,22 @@ function LPL.ActionBarCursor:PlaceOnSlot(draftSet, slotID, isPet)
     end
 
     local oldDest = codec:GetStoredAction(draftSet, slotID, isPet)
+    local sameSlot = sourceSlot == slotID and sourceIsPet == isPet
     codec:SetSlotAction(draftSet, slotID, isPet, newAction)
 
-    if sourceSlot then
-        if sourceSlot ~= slotID or sourceIsPet ~= isPet then
-            if oldDest and oldDest.type then
-                codec:SetSlotAction(draftSet, sourceSlot, sourceIsPet, oldDest)
-            else
-                codec:ClearSlotAction(draftSet, sourceSlot, sourceIsPet)
-            end
+    if sourceSlot and not sameSlot then
+        if oldDest and oldDest.type then
+            codec:SetSlotAction(draftSet, sourceSlot, sourceIsPet, oldDest)
+        else
+            codec:ClearSlotAction(draftSet, sourceSlot, sourceIsPet)
         end
+        return true
+    end
+
+    -- A spell, item, or macro from the game lands in this slot.
+    -- The icon that was here is picked up so it can be dropped somewhere else.
+    if not sameSlot and oldDest and oldDest.type then
+        self:HoldDisplaced(oldDest)
     end
 
     return true

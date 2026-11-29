@@ -61,6 +61,7 @@ function LPL.ActionBarSlotButton:Create(parent, slotID, isPet, options)
     ApplySlotChrome(button)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:RegisterForDrag("LeftButton")
+    button.didDrag = false
     button:EnableMouse(true)
 
     local icon = button:CreateTexture(nil, "ARTWORK")
@@ -121,7 +122,14 @@ function LPL.ActionBarSlotButton:Create(parent, slotID, isPet, options)
         end
     end
 
+    button:SetScript("OnMouseDown", function(self, mouseButton)
+        if mouseButton == "LeftButton" then
+            self.didDrag = false
+        end
+    end)
+
     button:SetScript("OnDragStart", function(self)
+        self.didDrag = true
         if not NotifyCombatError() then
             return
         end
@@ -158,6 +166,11 @@ function LPL.ActionBarSlotButton:Create(parent, slotID, isPet, options)
             cursor:Clear()
             codec:ClearSlotAction(draftSet, self.slotID, self.isPet)
             OnChanged()
+            return
+        end
+
+        if self.didDrag then
+            self.didDrag = false
             return
         end
 

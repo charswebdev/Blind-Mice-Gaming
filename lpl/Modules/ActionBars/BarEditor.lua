@@ -90,7 +90,7 @@ function LPL.ActionBarEditor:Create(parent)
     hint:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, 0)
     hint:SetJustifyH("LEFT")
     hint:SetTextColor(LPL.Theme:GetColor("textSecondary"))
-    hint:SetText("Left-click to move · Shift+ignore · Right-click clear · Drag from spellbook (incl. Flight Style / Teleport to Plot), bags, or macros.")
+    hint:SetText("Left-click drag a slot to another slot. Shift+ignore. Right-click clear. Drop a spell, item, or macro on a filled slot to swap it onto the cursor.")
 
     local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", -4, -8)
