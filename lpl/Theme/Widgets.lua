@@ -376,6 +376,10 @@ function LPL:CreateDropdown(name, parent, width)
     box.label:SetPoint("LEFT", box, "LEFT", 10, 0)
     box.label:SetPoint("RIGHT", box, "RIGHT", -26, 0)
     box.label:SetJustifyH("LEFT")
+    box.label:SetWordWrap(true)
+    if box.label.SetNonSpaceWrap then
+        box.label:SetNonSpaceWrap(true)
+    end
 
     local arrow = box:CreateTexture(nil, "ARTWORK")
     arrow:SetSize(14, 14)
@@ -410,8 +414,57 @@ function LPL:CreateDropdown(name, parent, width)
         self.title:SetText(text)
     end
 
+    function container:SetFitText(enabled)
+        self.fitText = enabled and true or false
+    end
+
+    function container:FitBoxToText()
+        if not self.fitText then
+            return self.box:GetHeight()
+        end
+        local label = self.box.label
+        local textWidth = self.box:GetWidth() - 36
+        if textWidth < 40 then
+            textWidth = 40
+        end
+        label:ClearAllPoints()
+        label:SetWidth(textWidth)
+        label:SetWordWrap(true)
+        if label.SetNonSpaceWrap then
+            label:SetNonSpaceWrap(true)
+        end
+        label:SetJustifyH("LEFT")
+        label:SetJustifyV("TOP")
+        label:SetPoint("TOPLEFT", self.box, "TOPLEFT", 10, -6)
+        local shown = label:GetText()
+        label:SetText(shown or "")
+        local textHeight = label:GetStringHeight() or 16
+        local stringWidth = label:GetStringWidth() or 0
+        if textHeight < 18 and stringWidth > textWidth + 2 then
+            local lineHeight = 14
+            if label.GetLineHeight then
+                lineHeight = label:GetLineHeight() or 14
+            end
+            if lineHeight < 10 then
+                lineHeight = 14
+            end
+            textHeight = math.ceil(stringWidth / textWidth) * lineHeight
+        end
+        if textHeight < 16 then
+            textHeight = 16
+        end
+        local boxHeight = math.max(28, textHeight + 12)
+        self.box:SetHeight(boxHeight)
+        if self.box.SetClipsChildren then
+            self.box:SetClipsChildren(true)
+        end
+        self:SetHeight(boxHeight)
+        return boxHeight
+    end
+
     function container:SetDisplayText(labelText)
         self.box:SetText(labelText or "")
+        self:FitBoxToText()
     end
 
     function container:Refresh()

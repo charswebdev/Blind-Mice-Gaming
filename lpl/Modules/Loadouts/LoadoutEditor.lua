@@ -660,7 +660,7 @@ function LPL.LoadoutEditor:Create(parent)
             local y = isLeft and leftY or rightY
             block:ClearAllPoints()
             block:SetPoint("TOPLEFT", isLeft and self.leftCol or self.rightCol, "TOPLEFT", 0, -y)
-            local height = 18 + (math.max(#block.slotRows, 1) * SLOT_HEIGHT) + 8
+            local height = 18 + (block.slotsHost:GetHeight() or SLOT_HEIGHT) + 8
             block:SetHeight(height)
             if isLeft then
                 leftY = leftY + height + 12
@@ -672,6 +672,17 @@ function LPL.LoadoutEditor:Create(parent)
         self.rightCol:SetHeight(math.max(rightY, 1))
     end
 
+    function frame:ReflowSegment(block)
+        local y = 0
+        for _, row in ipairs(block.slotRows) do
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", block.slotsHost, "TOPLEFT", 0, -y)
+            y = y + (row:GetHeight() or SLOT_HEIGHT)
+        end
+        block.slotsHost:SetHeight(math.max(y, SLOT_HEIGHT))
+        self:RelayoutColumns()
+    end
+
     function frame:RebuildSegmentSlots(block)
         local segment = block.segment
         for _, row in ipairs(block.slotRows) do
@@ -681,23 +692,24 @@ function LPL.LoadoutEditor:Create(parent)
         wipe(block.slotRows)
 
         local slotIDs = ReadUISlots(block)
+        local rowY = 0
 
         for slotIndex, selectedID in ipairs(slotIDs) do
             local row = CreateFrame("Frame", nil, block.slotsHost)
             row:SetSize(COL_WIDTH, SLOT_HEIGHT)
-            row:SetPoint("TOPLEFT", block.slotsHost, "TOPLEFT", 0, -((slotIndex - 1) * SLOT_HEIGHT))
+            row:SetPoint("TOPLEFT", block.slotsHost, "TOPLEFT", 0, -rowY)
 
             local dropWidth = COL_WIDTH - (BTN_SIZE * 2) - 10
             local drop = LPL:CreateDropdown(nil, row, dropWidth)
             drop:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
             drop:SetLabel("")
             drop.title:Hide()
-            drop:SetHeight(36)
+            drop:SetFitText(true)
             drop.box:ClearAllPoints()
             drop.box:SetPoint("TOPLEFT", drop, "TOPLEFT", 0, 0)
 
             local removeBtn = CreateIconButton(row, "link_remove_32", "Unlink this set")
-            removeBtn:SetPoint("LEFT", drop.box, "RIGHT", 4, 0)
+            removeBtn:SetPoint("TOPLEFT", drop.box, "TOPRIGHT", 4, -3)
 
             local addBtn = CreateIconButton(row, "link_add_32", "Add another linked set")
             addBtn:SetPoint("LEFT", removeBtn, "RIGHT", 2, 0)
@@ -716,9 +728,15 @@ function LPL.LoadoutEditor:Create(parent)
                 block.uiSlots[slotIndex] = id and tostring(id) or ""
                 CommitUISlots(block)
                 UpdateSlotSummary(row, segment, block.uiSlots[slotIndex] ~= "" and block.uiSlots[slotIndex] or nil)
+                local rowHeight = math.max(SLOT_HEIGHT, drop.box:GetHeight() + 22)
+                row:SetHeight(rowHeight)
+                self:ReflowSegment(block)
                 self:RefreshStatus()
             end)
             UpdateSlotSummary(row, segment, selectedID ~= "" and selectedID or nil)
+            local rowHeight = math.max(SLOT_HEIGHT, drop.box:GetHeight() + 22)
+            row:SetHeight(rowHeight)
+            rowY = rowY + rowHeight
 
             removeBtn:SetScript("OnClick", function()
                 if not self.draftSet then
@@ -745,7 +763,7 @@ function LPL.LoadoutEditor:Create(parent)
             block.slotRows[#block.slotRows + 1] = row
         end
 
-        block.slotsHost:SetHeight(math.max(#block.slotRows, 1) * SLOT_HEIGHT)
+        block.slotsHost:SetHeight(math.max(rowY, SLOT_HEIGHT))
     end
 
     function frame:RefreshDropdowns()
