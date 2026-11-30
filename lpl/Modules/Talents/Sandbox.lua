@@ -42,9 +42,14 @@ function LPL.TalentSandbox:New()
     return sandbox
 end
 
+function SandboxMeta:Touch()
+    self.revision = (self.revision or 0) + 1
+end
+
 function SandboxMeta:Clear()
     wipe(self.nodes)
     wipe(self.entries)
+    self:Touch()
 end
 
 function SandboxMeta:IsEmpty()
@@ -83,6 +88,7 @@ function SandboxMeta:SetNodeRank(nodeID, rank, entryID)
         self.nodes[nodeID] = nil
         self.entries[nodeID] = nil
     end
+    self:Touch()
 end
 
 function SandboxMeta:GetSelections()
@@ -124,6 +130,7 @@ function SandboxMeta:LoadFromBuild(build)
             end
         end
     end
+    self:Touch()
 end
 
 function SandboxMeta:ExportToBuildNodes()

@@ -723,6 +723,7 @@ function LPL.TalentCanvas:Create(parent, options)
 
         button.nodeInfo = nodeInfo
         button.specID = view.specID
+        button.nodeSize = nodeSize
         button.isHeroEmblem = nil
         button.canvas = frame
 
@@ -1032,6 +1033,50 @@ function LPL.TalentCanvas:Create(parent, options)
             end
         end
 
+        self._layout = layout
+        self._nodeCount = nodeIndex
+        self._layoutKey = tostring(view.classID) .. ":" .. tostring(view.specID) .. ":" .. tostring(view.subTreeID) .. ":" .. tostring(view.level)
+        self._rendering = false
+    end
+
+    function frame:RefreshStates()
+        if self._rendering then
+            return
+        end
+        local view = LPL.TalentTree:ResolveViewState()
+        local key = tostring(view.classID) .. ":" .. tostring(view.specID) .. ":" .. tostring(view.subTreeID) .. ":" .. tostring(view.level)
+        if self._layoutKey ~= key or not self._layout or not self._nodeCount then
+            self:Render()
+            return
+        end
+
+        self._rendering = true
+        for index = 1, self._nodeCount do
+            local button = self.nodePool and self.nodePool[index]
+            if button and button.nodeInfo then
+                WireNodeButton(button, button.nodeInfo, view, button.nodeSize or button:GetWidth())
+            end
+        end
+
+        local sandbox = self.getSandbox and self.getSandbox()
+        local lineIndex = 1
+        for nodeID, data in pairs(self._layout) do
+            local edges = LPL.TalentTree:GetNodeEdges(nodeID)
+            if edges then
+                local edgeActive = false
+                if sandbox then
+                    local activeRank = LPL.TalentInteractions:GetActiveRank(sandbox, data.info, view.specID)
+                    edgeActive = activeRank >= LPL.TalentTree:GetNodeMaxRanks(data.info)
+                end
+                for _, edge in pairs(edges) do
+                    local targetID = type(edge) == "table" and edge.targetNode
+                    if targetID and self._layout[targetID] then
+                        lineIndex = DrawEdge(self, lineIndex, nodeID, targetID, edgeActive)
+                    end
+                end
+            end
+        end
+        HideExtraLines(self, lineIndex - 1)
         self._rendering = false
     end
 

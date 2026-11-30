@@ -22,9 +22,21 @@ local function GetCachedNodeInfo(lib, nodeID)
     if not lib or not nodeID then
         return nil
     end
+    nodeID = tonumber(nodeID) or nodeID
+    local cache = LPL.TalentTree._nodeInfoCache
+    if cache and cache[nodeID] then
+        return cache[nodeID]
+    end
     local nodeInfo
     if lib.GetLibNodeInfo then
         nodeInfo = lib:GetLibNodeInfo(nodeID)
+    end
+    if nodeInfo and nodeInfo.ID and nodeInfo.ID ~= 0 then
+        if not LPL.TalentTree._nodeInfoCache then
+            LPL.TalentTree._nodeInfoCache = {}
+        end
+        LPL.TalentTree._nodeInfoCache[nodeID] = nodeInfo
+        return nodeInfo
     end
     if not nodeInfo or not nodeInfo.ID or nodeInfo.ID == 0 then
         nodeInfo = lib:GetNodeInfo(nodeID)
@@ -225,6 +237,11 @@ function LPL.TalentTree:ApplyView(classID, specID, subTreeID, level)
         level = level or 90
     end
 
+    local viewKey = tostring(specID) .. ":" .. tostring(level) .. ":" .. tostring(subTreeID or 0)
+    if self._appliedViewKey == viewKey then
+        return true
+    end
+
     C_ClassTalents.InitializeViewLoadout(specID, level)
     C_ClassTalents.ViewLoadout({})
 
@@ -238,6 +255,7 @@ function LPL.TalentTree:ApplyView(classID, specID, subTreeID, level)
         end
     end
 
+    self._appliedViewKey = viewKey
     return true
 end
 
@@ -1021,6 +1039,11 @@ function LPL.TalentTree:GetPointSummary(classID, specID, subTreeID, level, sandb
     end
 
     classID = classID or self:GetClassIDForSpec(specID)
+    local revision = sandbox and sandbox.revision or 0
+    local summaryKey = tostring(classID) .. ":" .. tostring(specID) .. ":" .. tostring(subTreeID or 0) .. ":" .. tostring(level) .. ":" .. tostring(revision) .. ":" .. tostring(sandbox)
+    if self._summaryKey == summaryKey then
+        return self._summary
+    end
     if not self:ApplyView(classID, specID, subTreeID, level) then
         return nil
     end
@@ -1051,7 +1074,7 @@ function LPL.TalentTree:GetPointSummary(classID, specID, subTreeID, level, sandb
         classSpent, specSpent, heroSpent = self:CountSandboxSpent(sandbox, subTreeID, specID, classID, level)
     end
 
-    return {
+    local summary = {
         classSpent = classSpent,
         classMax = classMax,
         specSpent = specSpent,
@@ -1060,6 +1083,9 @@ function LPL.TalentTree:GetPointSummary(classID, specID, subTreeID, level, sandb
         heroMax = heroMax,
         level = level,
     }
+    self._summaryKey = summaryKey
+    self._summary = summary
+    return summary
 end
 
 function LPL.TalentTree:ResolveViewState()

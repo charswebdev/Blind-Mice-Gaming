@@ -3,7 +3,10 @@ local addonName, LPL = ...
 LPL.TalentInteractions = {}
 
 local edgeCache = {}
-local incomingCache = {}
+local incomingByTree = {}
+local spendCacheKey
+local spendCache
+local currencyIDCache = {}
 
 local function GetLib()
     return LibStub and LibStub:GetLibrary("LibTalentTree-1.0", true)
@@ -14,9 +17,20 @@ local function GetCachedNodeInfo(lib, nodeID)
     if not lib or not nodeID then
         return nil
     end
+    local cache = LPL.TalentTree and LPL.TalentTree._nodeInfoCache
+    if cache and cache[nodeID] then
+        return cache[nodeID]
+    end
     local nodeInfo
     if lib.GetLibNodeInfo then
         nodeInfo = lib:GetLibNodeInfo(nodeID)
+    end
+    if nodeInfo and nodeInfo.ID and nodeInfo.ID ~= 0 then
+        if LPL.TalentTree then
+            LPL.TalentTree._nodeInfoCache = LPL.TalentTree._nodeInfoCache or {}
+            LPL.TalentTree._nodeInfoCache[nodeID] = nodeInfo
+        end
+        return nodeInfo
     end
     if not nodeInfo or not nodeInfo.ID or nodeInfo.ID == 0 then
         nodeInfo = lib:GetNodeInfo(nodeID)
@@ -111,26 +125,36 @@ local function GetNodeEdges(nodeID)
     return edgeCache[nodeID]
 end
 
-local function GetIncomingNodeIDs(treeID, nodeID)
-    local cacheKey = treeID .. ":" .. nodeID
-    if incomingCache[cacheKey] then
-        return incomingCache[cacheKey]
+local function EnsureIncoming(treeID)
+    if incomingByTree[treeID] then
+        return
     end
-
-    local incoming = {}
-    if treeID and C_Traits and C_Traits.GetTreeNodes then
-        for _, sourceNodeID in ipairs(C_Traits.GetTreeNodes(treeID)) do
-            for _, edge in ipairs(GetNodeEdges(sourceNodeID)) do
-                if edge.targetNode == nodeID then
-                    incoming[#incoming + 1] = sourceNodeID
-                    break
+    local map = {}
+    incomingByTree[treeID] = map
+    if not treeID or not C_Traits or not C_Traits.GetTreeNodes then
+        return
+    end
+    for _, sourceNodeID in ipairs(C_Traits.GetTreeNodes(treeID)) do
+        for _, edge in ipairs(GetNodeEdges(sourceNodeID)) do
+            local targetID = type(edge) == "table" and edge.targetNode or nil
+            if targetID then
+                local list = map[targetID]
+                if not list then
+                    list = {}
+                    map[targetID] = list
                 end
+                list[#list + 1] = sourceNodeID
             end
         end
     end
+end
 
-    incomingCache[cacheKey] = incoming
-    return incoming
+local function GetIncomingNodeIDs(treeID, nodeID)
+    if not treeID then
+        return {}
+    end
+    EnsureIncoming(treeID)
+    return incomingByTree[treeID][nodeID] or {}
 end
 
 function LPL.TalentInteractions:MeetsEdgeRequirements(sandbox, specID, classID, nodeID)
@@ -172,6 +196,16 @@ end
 local VIEW_CONFIG_ID = Constants and Constants.TraitConsts and Constants.TraitConsts.VIEW_TRAIT_CONFIG_ID
 
 local function ResolveTraitCurrencyID(nodeID, nodeInfo, pool, subTreeID, currencies)
+    local cacheKey = tostring(nodeID) .. ":" .. tostring(subTreeID or 0)
+    if currencyIDCache[cacheKey] ~= nil then
+        return currencyIDCache[cacheKey] or nil
+    end
+
+    local function Remember(currencyID)
+        currencyIDCache[cacheKey] = currencyID or false
+        return currencyID
+    end
+
     if C_Traits and C_Traits.GetNodeCost and VIEW_CONFIG_ID then
         local ok, nodeCost = pcall(C_Traits.GetNodeCost, VIEW_CONFIG_ID, nodeID)
         if ok and nodeCost and next(nodeCost) then
@@ -180,36 +214,41 @@ local function ResolveTraitCurrencyID(nodeID, nodeInfo, pool, subTreeID, currenc
                     for _, currency in ipairs(currencies) do
                         if currency.traitCurrencyID == cost.ID then
                             if currency.isClassCurrency or currency.isSpecCurrency then
-                                return cost.ID
+                                return Remember(cost.ID)
                             end
                             if subTreeID and LPL.TalentTree:CurrencyMatchesSubTree(currency, subTreeID) then
                                 if nodeInfo and nodeInfo.subTreeID and nodeInfo.subTreeID ~= subTreeID then
-                                    return nil
+                                    return Remember(nil)
                                 end
-                                return cost.ID
+                                return Remember(cost.ID)
                             end
                         end
                     end
                 end
             end
-            return nil
+            return Remember(nil)
         end
     end
     if not pool then
-        return nil
+        return Remember(nil)
     end
     for _, currency in ipairs(currencies) do
         local matches = (pool == "class" and currency.isClassCurrency)
             or (pool == "spec" and currency.isSpecCurrency)
             or (pool == "hero" and subTreeID and LPL.TalentTree:CurrencyMatchesSubTree(currency, subTreeID))
         if matches and currency.traitCurrencyID then
-            return currency.traitCurrencyID
+            return Remember(currency.traitCurrencyID)
         end
     end
-    return nil
+    return Remember(nil)
 end
 
 function LPL.TalentInteractions:GetCurrencySpending(sandbox, classID, specID, subTreeID, level)
+    local revision = sandbox and sandbox.revision or 0
+    local cacheKey = tostring(sandbox) .. ":" .. tostring(revision) .. ":" .. tostring(classID) .. ":" .. tostring(specID) .. ":" .. tostring(subTreeID or 0) .. ":" .. tostring(level)
+    if spendCacheKey == cacheKey then
+        return spendCache
+    end
     if not LPL.TalentTree:ApplyView(classID, specID, subTreeID, level) then
         return {}
     end
@@ -229,6 +268,8 @@ function LPL.TalentInteractions:GetCurrencySpending(sandbox, classID, specID, su
     end
 
     if not sandbox.nodes then
+        spendCacheKey = cacheKey
+        spendCache = spending
         return spending
     end
 
@@ -250,6 +291,8 @@ function LPL.TalentInteractions:GetCurrencySpending(sandbox, classID, specID, su
         end
     end
 
+    spendCacheKey = cacheKey
+    spendCache = spending
     return spending
 end
 

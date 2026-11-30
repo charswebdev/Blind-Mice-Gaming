@@ -11,7 +11,11 @@ local TalentsModule = {
 
 local function RefreshTree(frame)
     if frame.canvas then
-        frame.canvas:Render()
+        if frame.canvas.RefreshStates then
+            frame.canvas:RefreshStates()
+        else
+            frame.canvas:Render()
+        end
     end
     if frame.picker then
         frame.picker:UpdatePoints()
@@ -36,7 +40,11 @@ local function RefreshSandboxView(frame)
         frame.picker:LoadHeroes()
     end
     if frame.canvas then
-        frame.canvas:Render()
+        if frame.canvas.RefreshStates then
+            frame.canvas:RefreshStates()
+        else
+            frame.canvas:Render()
+        end
     end
     if frame.picker then
         frame.picker:UpdatePoints()
