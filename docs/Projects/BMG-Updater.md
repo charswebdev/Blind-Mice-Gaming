@@ -16,6 +16,7 @@ The **player-facing install path** for every Blind Mice Gaming addon and the fir
 
 ## Features
 
+- **2026-11-29:** Light Paws Loadouts (Retail) **1.3.4**. Addon Set Activate turns on only the addons checked in that set. Other addons are turned off.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.3**. Saved Builds Import sits in the footer row with the other list buttons.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.2**. Editing, updating, or saving a talent build no longer reloads the class, hero, and spec trees for every node.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.1**. A long set name on the Loadout page stays inside its link box. The box grows taller and the name wraps inside it.

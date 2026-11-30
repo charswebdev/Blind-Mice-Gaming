@@ -42,40 +42,90 @@ function LPL.AddonSetActivate:GetSetsByIDs(setIDs)
     return LPL.AddonSetStore:CollectExpandedSets(setIDs)
 end
 
-local function EnableAddon(name, character)
-    if C_AddOns and C_AddOns.EnableAddOn then
-        if character then
-            pcall(C_AddOns.EnableAddOn, name, character)
-        else
-            pcall(C_AddOns.EnableAddOn, name)
-        end
-        return
+local function AddonKey(name)
+    if type(name) ~= "string" then
+        return ""
     end
-    if EnableAddOn then
-        if character then
-            pcall(EnableAddOn, name, character)
-        else
-            pcall(EnableAddOn, name)
-        end
-    end
+    return name:lower()
 end
 
-local function DisableAddon(name, character)
-    if C_AddOns and C_AddOns.DisableAddOn then
-        if character then
-            pcall(C_AddOns.DisableAddOn, name, character)
-        else
-            pcall(C_AddOns.DisableAddOn, name)
-        end
-        return
+local function CallAddonApi(func, target, character)
+    if not func or target == nil then
+        return false
+    end
+    local ok
+    if character then
+        ok = pcall(func, target, character)
+    else
+        ok = pcall(func, target)
+    end
+    return ok == true
+end
+
+local function EnableAddon(target, character)
+    if C_AddOns and C_AddOns.EnableAddOn and CallAddonApi(C_AddOns.EnableAddOn, target, character) then
+        return true
+    end
+    if EnableAddOn then
+        return CallAddonApi(EnableAddOn, target, character)
+    end
+    return false
+end
+
+local function DisableAddon(target, character)
+    if C_AddOns and C_AddOns.DisableAddOn and CallAddonApi(C_AddOns.DisableAddOn, target, character) then
+        return true
     end
     if DisableAddOn then
+        return CallAddonApi(DisableAddOn, target, character)
+    end
+    return false
+end
+
+local function ApplyCheckedAddons(character, unionLower)
+    local cleared = false
+    if C_AddOns and C_AddOns.DisableAllAddOns then
         if character then
-            pcall(DisableAddOn, name, character)
+            cleared = CallAddonApi(C_AddOns.DisableAllAddOns, character, nil)
         else
-            pcall(DisableAddOn, name)
+            cleared = pcall(C_AddOns.DisableAllAddOns) == true
+        end
+    elseif DisableAllAddOns then
+        if character then
+            cleared = CallAddonApi(DisableAllAddOns, character, nil)
+        else
+            cleared = pcall(DisableAllAddOns) == true
         end
     end
+
+    local enabled = 0
+    local disabled = 0
+    local skippedProtected = 0
+    local count = (C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetNumAddOns()) or 0
+    for index = 1, count do
+        local name, _, _, _, _, security = C_AddOns.GetAddOnInfo(index)
+        if type(name) == "string" and name ~= "" then
+            local inSet = unionLower[AddonKey(name)] == true
+            local protected = LPL.AddonSetStore:IsProtected(name)
+            local secure = security == "SECURE"
+            if inSet or protected or secure then
+                EnableAddon(index, character)
+                if inSet then
+                    enabled = enabled + 1
+                elseif protected then
+                    skippedProtected = skippedProtected + 1
+                end
+            else
+                if not cleared then
+                    DisableAddon(index, character)
+                end
+                if LPL.AddonSetStore:IsManagedAddon(name) then
+                    disabled = disabled + 1
+                end
+            end
+        end
+    end
+    return enabled, disabled, skippedProtected
 end
 
 local function PersistAddOnChanges()
@@ -105,8 +155,10 @@ function LPL.AddonSetActivate:Apply(mode, setIDs)
     end
 
     local union = self:BuildUnionAddonMap(sets)
+    local unionLower = {}
     local unionCount = 0
-    for _ in pairs(union) do
+    for name in pairs(union) do
+        unionLower[AddonKey(name)] = true
         unionCount = unionCount + 1
     end
 
@@ -117,27 +169,14 @@ function LPL.AddonSetActivate:Apply(mode, setIDs)
     local skippedProtected = 0
 
     if mode == MODE_REPLACE then
-        local installed = LPL.AddonSetStore:GetInstalledAddons()
-        local seen = {}
-        for _, info in ipairs(installed) do
-            local name = info.name
-            seen[name] = true
-            if union[name] then
-                EnableAddon(name, character)
-                enabled = enabled + 1
-            elseif self:CanDisableAddon(name) then
-                DisableAddon(name, character)
-                disabled = disabled + 1
-            elseif LPL.AddonSetStore:IsProtected(name) then
-                skippedProtected = skippedProtected + 1
-            end
+        -- Account sets also clear the all-characters default. The current
+        -- character is always applied by itself, so older per-character
+        -- enables cannot leave extra addons on.
+        if scope ~= LPL.AddonSetStore.SCOPE_CHARACTER then
+            ApplyCheckedAddons(nil, unionLower)
         end
-        for name in pairs(union) do
-            if not seen[name] and C_AddOns and C_AddOns.DoesAddOnExist and C_AddOns.DoesAddOnExist(name) then
-                EnableAddon(name, character)
-                enabled = enabled + 1
-            end
-        end
+        local player = LPL.AddonSetStore:GetCharacterToken()
+        enabled, disabled, skippedProtected = ApplyCheckedAddons(player, unionLower)
     elseif mode == MODE_ENABLE then
         for name in pairs(union) do
             if C_AddOns and C_AddOns.DoesAddOnExist and C_AddOns.DoesAddOnExist(name) then
