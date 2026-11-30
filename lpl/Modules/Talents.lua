@@ -292,11 +292,17 @@ function TalentsModule.create(parent)
                 end
             end)
         end,
+    }, {
+        showListImport = true,
     })
 
     local listView = CreateFrame("Frame", nil, frame)
     listView:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     listView:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, LPL.TalentActionBar.LIST_HEIGHT)
+    listView:SetFrameLevel(frame:GetFrameLevel() + 5)
+    local listBackground = listView:CreateTexture(nil, "BACKGROUND")
+    listBackground:SetAllPoints(listView)
+    listBackground:SetColorTexture(0, 0, 0, 1)
 
     local buildList = LPL.TalentBuildList:Create(listView, 0)
     buildList:SetOnSelect(function(buildID)

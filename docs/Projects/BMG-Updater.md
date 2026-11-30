@@ -16,6 +16,7 @@ The **player-facing install path** for every Blind Mice Gaming addon and the fir
 
 ## Features
 
+- **2026-11-29:** Light Paws Loadouts (Retail) **1.3.3**. Saved Builds Import sits in the footer row with the other list buttons.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.2**. Editing, updating, or saving a talent build no longer reloads the class, hero, and spec trees for every node.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.1**. A long set name on the Loadout page stays inside its link box. The box grows taller and the name wraps inside it.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.0**. Left-click drag moves an action bar slot onto another slot. A filled slot swaps. Dropping a spell, item, or macro from the game onto a filled slot puts that icon in the slot and picks up the icon that was there.

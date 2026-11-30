@@ -64,6 +64,9 @@ function LPL.TalentActionBar:Create(parent, handlers, options)
         local button = LPL:CreateButton(nil, bar)
         button:SetSize(width, 28)
         button:SetText(text)
+        -- A button with no anchor sits at the top-left of the bar. The bar fill
+        -- is nearly black, so that looks like a stray button in the list.
+        button:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -12, 8)
         button:Hide()
         button:SetScript("OnClick", function()
             if handlers and handlers[handlerKey] then
@@ -449,6 +452,10 @@ function LPL.TalentActionBar:Create(parent, handlers, options)
                     button:Hide()
                 end
             end
+            if not showListImport then
+                listImportButton:Hide()
+            end
+            importButton:Hide()
 
             for _, button in ipairs(listButtons) do
                 button:Show()

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.3.2** |
+| Version | **1.3.3** |
 | Type | In-game composite loadout vault |
 | Folder | `lpl/` |
 | Clients | Retail (`120105`, `120100`, `120007`, `120001`) |
@@ -54,6 +54,7 @@ This is the pattern every Classic flavor is supposed to **clone for UX** while r
 - **1.3.0:** Left-click drag on the action bar page moves a slot onto another slot. A filled destination swaps with the slot you dragged. Dropping a spell, item, or macro from the game onto a filled slot puts that icon in the slot and picks up the icon that was there.
 - **1.3.1:** A long set name on the Loadout page stays inside its link box. The box grows taller and the name wraps inside it.
 - **1.3.2:** Editing, updating, or saving a talent build no longer reloads the class, hero, and spec trees for every node. The talent view loads once, and later clicks only repaint the nodes.
+- **1.3.3:** Saved Builds Import sits in the footer row with New Build, Edit, Activate, Export, Limits, and Delete. The editor still has its own Import button.
 
 ## Development plan
 
@@ -88,11 +89,12 @@ Desktop siblings: **LPTM** (talent planner) and **LPLM** (loadout catalog + comm
 - Dropping a spell, item, or macro on a filled action bar slot replaced that slot and dropped the icon that was there. That icon is now picked up onto the cursor. Left-click drag moves a slot, and a filled destination swaps with it.
 - A long talent or action bar name painted outside the Loadout link box and over the unlink buttons. The box now grows to the wrapped name.
 - Clicking a talent, pressing Update, or saving a build reloaded the whole class, hero, and spec trees, and asked the game to rebuild the talent view once per node. The view is loaded once per specialization and hero tree. Later clicks only repaint the nodes.
+- The Saved Builds Import button sat in the black list, above the footer. A button with no anchor is placed at the top-left of the footer bar, and that bar is nearly black, so it looked like it was floating in the list. Import is now in the footer row, and unused buttons stay on that row if they are shown.
 - Hearthstone toys showed on the action bar page because the saved slot keeps the item icon. Apply asked the cursor if the toy was there, got no answer, and skipped the slot. Apply now places the toy without that check. If the toy still will not sit on the slot, it places a `/use item:` button for that hearthstone.
 
 ## Open work
 
-- **1.3.2** keeps talent edits, Update, and Save from reloading the class, hero, and spec trees on every node. **1.3.1** keeps a long set name inside its Loadout link box. The box grows taller and the name wraps inside it. **1.3.0** lets you left-click drag a slot on the action bar page onto another slot, and a filled destination swaps. Dropping a spell, item, or macro from the game onto a filled slot puts that icon in the slot and picks up the icon that was there. **1.2.9** places a hearthstone toy on the bar without the cursor check, and uses a `/use item:` button when the toy still will not sit. **1.2.8** skipped those slots. **1.2.7** stays the hero-font release. Hero talent names in the Limits and Filter menus use the same font size as Class, Specialization, Race, and Covenant. Profiles store the whole vault and import only into Retail. Retail Interface is `120105` for patch 12.1.5. Housing, Macros, and Addons Manager have no drag button. A bar press applies the build with the window closed. Addon sets still ask before they replace the addon list. A condition applies the first linked build that fits this character. If the client rejects the card file, the cursor can show the question mark and the bar button still draws the card.
+- **1.3.3** puts Saved Builds Import in the footer row with the other list buttons. **1.3.2** keeps talent edits, Update, and Save from reloading the class, hero, and spec trees on every node. **1.3.1** keeps a long set name inside its Loadout link box. The box grows taller and the name wraps inside it. **1.3.0** lets you left-click drag a slot on the action bar page onto another slot, and a filled destination swaps. Dropping a spell, item, or macro from the game onto a filled slot puts that icon in the slot and picks up the icon that was there. **1.2.9** places a hearthstone toy on the bar without the cursor check, and uses a `/use item:` button when the toy still will not sit. **1.2.8** skipped those slots. **1.2.7** stays the hero-font release. Hero talent names in the Limits and Filter menus use the same font size as Class, Specialization, Race, and Covenant. Profiles store the whole vault and import only into Retail. Retail Interface is `120105` for patch 12.1.5. Housing, Macros, and Addons Manager have no drag button. A bar press applies the build with the window closed. Addon sets still ask before they replace the addon list. A condition applies the first linked build that fits this character. If the client rejects the card file, the cursor can show the question mark and the bar button still draws the card.
 - Uncommitted Module dirty files may exist locally (`ActionBars`, `Loadouts`, `Keybinds`, …). Do not mix into unrelated commits.
 - Further Midnight patch talent layout changes track Blizzard, not a BMG DB2 extract. The 2026-09-22 class tuning is damage and effect numbers on existing nodes (no new, moved, or removed talents). LPL reads the live tree, so that pass needs no talent-data update.
 - Blizzard import strings are positional. A tree-hash mismatch now fails the import instead of spending the old bits on the current node list.
