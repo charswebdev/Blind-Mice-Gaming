@@ -2,7 +2,6 @@ local addonName, LPL = ...
 
 LPL.TalentActivate = {}
 
-local BATCH_SIZE = 100
 local applyToken = 0
 local pendingSpecSwitchBuildID = nil
 local completeCallback = nil
@@ -289,10 +288,15 @@ local function TryPurchaseEntry(configID, entry)
         if not entry.selectionEntryID then
             return false
         end
-        if C_Traits.SetSelection(configID, entry.nodeID, entry.selectionEntryID) then
-            return NodeMatchesEntry(configID, entry)
+        C_Traits.SetSelection(configID, entry.nodeID, entry.selectionEntryID)
+        local selectedInfo = C_Traits.GetNodeInfo(configID, entry.nodeID)
+        local selectedRank = selectedInfo and selectedInfo.ranksPurchased or 0
+        for _ = selectedRank + 1, entry.ranksPurchased or 1 do
+            if not C_Traits.PurchaseRank(configID, entry.nodeID) then
+                break
+            end
         end
-        return false
+        return NodeMatchesEntry(configID, entry)
     end
 
     if not entry.ranksPurchased then
@@ -309,21 +313,81 @@ local function TryPurchaseEntry(configID, entry)
     return NodeMatchesEntry(configID, entry)
 end
 
+local function RollbackConfig(configID)
+    if C_Traits.RollbackConfig then
+        pcall(C_Traits.RollbackConfig, configID)
+    end
+end
+
+local function CopyEntry(entry)
+    return {
+        nodeID = entry.nodeID,
+        ranksPurchased = entry.ranksPurchased,
+        selectionEntryID = entry.selectionEntryID,
+        isChoiceNode = entry.isChoiceNode,
+    }
+end
+
+local function CapturePurchasedNodes(configID, treeID)
+    local purchased = {}
+    local nodes = C_Traits.GetTreeNodes(treeID) or {}
+    for _, nodeID in ipairs(nodes) do
+        local info = C_Traits.GetNodeInfo(configID, nodeID)
+        if info and (info.ranksPurchased or 0) > 0 then
+            purchased[nodeID] = info.ranksPurchased
+        end
+    end
+    return purchased
+end
+
+local function PurchasedNodesCleared(configID, purchased)
+    for nodeID, ranks in pairs(purchased) do
+        local info = C_Traits.GetNodeInfo(configID, nodeID)
+        if not info or (info.ranksPurchased or 0) >= ranks then
+            return false
+        end
+    end
+    return true
+end
+
+local function CountAppliedEntries(configID, snapshot)
+    local applied = 0
+    for _, entry in pairs(snapshot) do
+        if NodeMatchesEntry(configID, entry) then
+            applied = applied + 1
+        end
+    end
+    return applied
+end
+
 local function ResetAndPurchase(configID, treeID, entryInfo, onComplete)
     applyToken = applyToken + 1
     local myToken = applyToken
 
-    C_Traits.ResetTree(configID, treeID)
+    local snapshot = {}
+    for nodeID, entry in pairs(entryInfo) do
+        snapshot[nodeID] = CopyEntry(entry)
+    end
+    local purchasedBeforeReset = CapturePurchasedNodes(configID, treeID)
 
-    local orderedNodes = GetOrderedTreeNodes(treeID)
-    local index = 1
-    local passProgress = 0
-    local idlePasses = 0
-    local MAX_IDLE_PASSES = 5
+    -- ResetTree stages a full clear. Do not commit that clear unless the
+    -- saved points actually land. A stale node read used to skip every
+    -- purchase and then save the empty tree.
+    if C_Traits.ResetTree(configID, treeID) == false then
+        RollbackConfig(configID)
+        if onComplete then
+            onComplete(false, 0)
+        end
+        return
+    end
 
-    local function finish()
+    local waitTicks = 0
+    local MAX_WAIT_TICKS = 30
+    local MAX_PURCHASE_PASSES = 40
+
+    local function finish(applied)
         local remaining = CountEntries(entryInfo)
-        if remaining > 0 then
+        if applied > 0 and remaining > 0 then
             print(string.format(
                 "|cffffcc00LPL:|r Talent apply incomplete: %d node%s could not be purchased (often class-tree choices). Open the talent window to finish manually.",
                 remaining,
@@ -331,57 +395,60 @@ local function ResetAndPurchase(configID, treeID, entryInfo, onComplete)
             ))
         end
         if onComplete then
-            onComplete(remaining == 0)
+            onComplete(applied > 0 and remaining == 0, applied)
         end
     end
 
-    local function step()
+    local function purchaseAll()
+        local orderedNodes = GetOrderedTreeNodes(treeID)
+        local guard = 0
+        while guard < MAX_PURCHASE_PASSES do
+            guard = guard + 1
+            local progress = 0
+            for _, nodeID in ipairs(orderedNodes) do
+                local entry = entryInfo[nodeID]
+                if entry and TryPurchaseEntry(configID, entry) then
+                    entryInfo[nodeID] = nil
+                    progress = progress + 1
+                end
+            end
+            if progress == 0 or not next(entryInfo) then
+                break
+            end
+        end
+    end
+
+    local function waitForReset()
         if myToken ~= applyToken then
             return
         end
 
-        local processed = 0
-        while index <= #orderedNodes and processed < BATCH_SIZE do
-            local nodeID = orderedNodes[index]
-            local entry = entryInfo[nodeID]
-            if entry and TryPurchaseEntry(configID, entry) then
-                passProgress = passProgress + 1
-                entryInfo[nodeID] = nil
+        if not PurchasedNodesCleared(configID, purchasedBeforeReset) then
+            waitTicks = waitTicks + 1
+            if waitTicks < MAX_WAIT_TICKS then
+                C_Timer.After(0, waitForReset)
+                return
             end
-            index = index + 1
-            processed = processed + 1
-        end
-
-        if index <= #orderedNodes then
-            C_Timer.After(0, step)
+            RollbackConfig(configID)
+            if onComplete then
+                onComplete(false, 0)
+            end
             return
         end
 
-        if not next(entryInfo) then
-            finish()
+        purchaseAll()
+        local applied = CountAppliedEntries(configID, snapshot)
+        if applied <= 0 then
+            RollbackConfig(configID)
+            if onComplete then
+                onComplete(false, 0)
+            end
             return
         end
-
-        if passProgress > 0 then
-            idlePasses = 0
-            index = 1
-            passProgress = 0
-            C_Timer.After(0, step)
-            return
-        end
-
-        idlePasses = idlePasses + 1
-        if idlePasses < MAX_IDLE_PASSES then
-            index = 1
-            C_Timer.After(0, step)
-            return
-        end
-
-        finish()
+        finish(applied)
     end
 
-    -- Purchases in the same frame as ResetTree often fail on class-tree choice nodes.
-    C_Timer.After(0, step)
+    C_Timer.After(0, waitForReset)
 end
 
 function LPL.TalentActivate:ApplyBuildNow(build)
@@ -429,7 +496,15 @@ function LPL.TalentActivate:ApplyBuildNow(build)
     end
 
     local buildName = build.name or "Build"
-    ResetAndPurchase(configID, treeID, entryInfo, function(fullyApplied)
+    ResetAndPurchase(configID, treeID, entryInfo, function(fullyApplied, appliedCount)
+        if not appliedCount or appliedCount <= 0 then
+            Fail(string.format(
+                'Could not apply any talents from "%s", so your current talents were left unchanged.',
+                buildName
+            ))
+            return
+        end
+
         if not C_Traits.ConfigHasStagedChanges or not C_Traits.ConfigHasStagedChanges(configID) then
             if fullyApplied then
                 Success(string.format('Applied "%s".', buildName))
