@@ -56,7 +56,7 @@ function LPL.SetListView:Create(parent, config)
     local hint = LPL:CreateLabel(frame, "small")
     hint:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -4)
     hint:SetTextColor(LPL.Theme:GetColor("textSecondary"))
-    hint:SetText(config.hint or "Click headers to expand · Click to select · Double-click to edit.")
+    hint:SetText(((config.hint or "Click headers to expand · Click to select · Double-click to edit."):gsub("|", "||")))
 
     local chrome = LPL.ListChrome:Create(frame, {
         listKey = config.listKey or "default",
@@ -84,12 +84,22 @@ function LPL.SetListView:Create(parent, config)
 
     local emptyNewButton = LPL:CreateGlowButton(nil, frame)
     emptyNewButton:SetSize(config.emptyButtonWidth or 160, 36)
-    emptyNewButton:SetPoint("CENTER", frame, "CENTER", 0, 0)
     emptyNewButton:SetText(config.emptyButtonLabel or "New")
     emptyNewButton:Hide()
+    if emptyNewButton.button then
+        emptyNewButton.button:Hide()
+    end
     emptyNewButton:SetScript("OnClick", function()
         if frame.onNew then
             frame.onNew()
+        end
+    end)
+    emptyNewButton:HookScript("OnShow", function(self)
+        if scroll:IsShown() then
+            self:Hide()
+            if self.button then
+                self.button:Hide()
+            end
         end
     end)
 
@@ -266,6 +276,23 @@ function LPL.SetListView:Create(parent, config)
             row:Hide()
         end
 
+        local function HideEmptyButton()
+            self.emptyNewButton:Hide()
+            if self.emptyNewButton.button then
+                self.emptyNewButton.button:Hide()
+            end
+            self.emptyNewButton:ClearAllPoints()
+        end
+
+        local function ShowEmptyButton()
+            self.emptyNewButton:ClearAllPoints()
+            self.emptyNewButton:SetPoint("TOP", self.emptyFilterLabel, "BOTTOM", 0, -16)
+            if self.emptyNewButton.button then
+                self.emptyNewButton.button:Show()
+            end
+            self.emptyNewButton:Show()
+        end
+
         local hasSourceItems = config.getItems and #(config.getItems() or {}) > 0
         if not hasSourceItems then
             self.header:Show()
@@ -274,9 +301,7 @@ function LPL.SetListView:Create(parent, config)
             self.scroll:Hide()
             self.emptyFilterLabel:SetText(config.emptyText or "No saved sets yet.")
             self.emptyFilterLabel:Show()
-            self.emptyNewButton:ClearAllPoints()
-            self.emptyNewButton:SetPoint("TOP", self.emptyFilterLabel, "BOTTOM", 0, -16)
-            self.emptyNewButton:Show()
+            ShowEmptyButton()
             child:SetHeight(1)
             return
         end
@@ -284,7 +309,7 @@ function LPL.SetListView:Create(parent, config)
         self.header:Show()
         self.hint:Show()
         self.chrome:Show()
-        self.emptyNewButton:Hide()
+        HideEmptyButton()
         self.emptyFilterLabel:Hide()
         self.emptyFilterLabel:SetText(config.emptyFilterText or "No sets match your search or filters.")
 
@@ -617,7 +642,8 @@ function LPL.SetListView:Create(parent, config)
                 active = ok and result == true
             end
             self.isActive = active
-            self.title:SetText((config.getName and config.getName(item)) or item.name or "Unnamed")
+            local itemName = (config.getName and config.getName(item)) or item.name or "Unnamed"
+            self.title:SetText((tostring(itemName):gsub("|", "||")))
             self.subtitle:SetText(config.getSubtitle and config.getSubtitle(item) or "")
             if config.getSubtitleColor then
                 self.subtitle:SetTextColor(config.getSubtitleColor(item))

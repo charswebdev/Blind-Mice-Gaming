@@ -644,7 +644,13 @@ function ImportExportModule.create(parent)
                 local currentName = nameBox:GetText()
                 local sourceName = importData.name
                 if importKind == "loadout" and importData.rawSource then
-                    sourceName = importData.rawSource.name or importData.buildName
+                    sourceName = importData.loadoutPath or importData.rawSource.name or importData.buildName
+                end
+                local formattedName
+                if importKind == "loadout" and type(importData.loadoutPath) == "string" then
+                    formattedName = importData.loadoutPath
+                elseif LPL.BuildStore and (importData.classID or importData.specID or importData.subTreeID) then
+                    formattedName = LPL.BuildStore:FormatLoadoutPath(importData)
                 end
                 if currentName == ""
                     or currentName == "Imported Build"
@@ -658,9 +664,11 @@ function ImportExportModule.create(parent)
                     or currentName == "Imported Macro"
                     or currentName == "Imported Addon Profile"
                     or currentName == "Imported Housing Blueprint"
-                    or currentName == "Imported Cooldown Manager Set" then
-                    if sourceName then
-                        nameBox:SetText(NormalizeImportName(importKind, sourceName))
+                    or currentName == "Imported Cooldown Manager Set"
+                    or (type(currentName) == "string" and currentName:find(">", 1, true)) then
+                    local chosen = formattedName or sourceName
+                    if chosen then
+                        nameBox:SetText(NormalizeImportName(importKind, chosen))
                     else
                         nameBox:SetText(defaultName)
                     end

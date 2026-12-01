@@ -215,32 +215,43 @@ end
 
 function LPL.BuildStore:FormatLoadoutPath(data, overrideName)
     if type(data) ~= "table" then
-        return overrideName or "Imported Build"
+        return self:NormalizeBuildName(overrideName, "Imported Build")
     end
 
-    local buildName = self:NormalizeBuildName(overrideName or data.name, "Imported Build")
     local classID = tonumber(data.classID)
     local specID = tonumber(data.specID)
+    if not classID and specID and LPL.TalentTree and LPL.TalentTree.GetClassIDForSpec then
+        classID = LPL.TalentTree:GetClassIDForSpec(specID)
+    end
     local subTreeID = tonumber(data.subTreeID)
 
     local parts = {}
-    local className = self:ResolveName(classID, LPL.TalentTree:GetClasses(), nil)
-    if className and className ~= "-" then
+    local className = LPL.TalentTree and self:ResolveName(classID, LPL.TalentTree:GetClasses(), nil) or nil
+    if className and className ~= "" and className ~= "-" then
         parts[#parts + 1] = className
     end
 
-    local specName = self:ResolveName(specID, LPL.TalentTree:GetSpecsForClass(classID or 1), nil)
+    local specName = nil
+    if specID and LPL.TalentTree and LPL.TalentTree.GetSpecsForClass then
+        specName = self:ResolveName(specID, LPL.TalentTree:GetSpecsForClass(classID or 1), nil)
+    end
     if specName and specName ~= "" and specName ~= "-" then
         parts[#parts + 1] = specName
     end
 
-    local heroName = self:ResolveName(subTreeID, LPL.TalentTree:GetHeroTalentsForSpec(specID or 0), nil)
+    local heroName = nil
+    if specID and LPL.TalentTree and LPL.TalentTree.GetHeroTalentsForSpec then
+        heroName = self:ResolveName(subTreeID, LPL.TalentTree:GetHeroTalentsForSpec(specID), nil)
+    end
     if heroName and heroName ~= "" and heroName ~= "-" and heroName ~= "Hero" then
         parts[#parts + 1] = heroName
     end
 
-    parts[#parts + 1] = buildName
-    return table.concat(parts, ">")
+    if #parts == 0 then
+        local fallback = self:NormalizeBuildName(overrideName or data.name, "Imported Build")
+        return (fallback:gsub("%s*>%s*", " | "))
+    end
+    return self:NormalizeBuildName(table.concat(parts, " | "), "Imported Build")
 end
 
 function LPL.BuildStore:FindByLoadoutPath(path)
@@ -291,6 +302,7 @@ function LPL.BuildStore:ApplyImport(importData, buildName, options)
     end
 
     local path = self:FormatLoadoutPath(importData, buildName)
+    buildName = path
     local existingBuild = options.existingBuildID and self:Get(options.existingBuildID)
         or self:FindByLoadoutPath(path)
 

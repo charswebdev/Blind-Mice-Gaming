@@ -8,7 +8,7 @@ function LPL.TalentBuildList:Create(parent, bottomInset)
         listKey = "talents",
         supportedFilters = CopyTable(LPL.SetRestrictions.ALL_LIST_FILTERS),
         title = "Saved Builds",
-        hint = "Class > spec > hero talent · Double-click to edit · Green dot = active build.",
+        hint = "Class | spec | hero talent · Double-click to edit · Green dot = active build.",
         emptyFilterText = "No builds match your search or filters.",
         emptyButtonLabel = "New Build",
         emptyButtonWidth = 160,

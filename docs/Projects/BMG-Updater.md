@@ -16,6 +16,7 @@ The **player-facing install path** for every Blind Mice Gaming addon and the fir
 
 ## Features
 
+- **2026-12-01:** Light Paws Loadouts (Retail) **1.3.6**. Imported talent names use Class | Specialization | Hero. The red New button no longer sits in the saved-builds list.
 - **2026-12-01:** Light Paws Loadouts (Retail) **1.3.5**. Talent Activate spends the saved points and leaves the current talents in place if none of those points land.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.4**. Addon Set Activate turns on only the addons checked in that set. Other addons are turned off.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.3**. Saved Builds Import sits in the footer row with the other list buttons.

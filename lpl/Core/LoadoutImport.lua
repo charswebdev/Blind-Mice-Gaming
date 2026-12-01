@@ -23,13 +23,26 @@ function LPL.LoadoutImport:BuildImportPreview(rawSource, importName)
     end
 
     importName = LPL.BuildStore:NormalizeBuildName(importName, rawSource.name or "Imported Loadout")
-    local loadoutPath = LPL.BuildStore:FormatLoadoutPath({ name = rawSource.name, specID = rawSource.specID }, importName)
 
     local talentText = LPL.TalentShare:EncodeShareTable(rawSource)
     local parseOk, talentData = LPL.TalentShare:ParseImportString(talentText or "")
     if not parseOk then
         talentData = nil
     end
+
+    local pathData = {
+        name = rawSource.name,
+        classID = rawSource.classID,
+        specID = rawSource.specID,
+        subTreeID = rawSource.subTreeID,
+    }
+    if talentData then
+        pathData.classID = pathData.classID or talentData.classID
+        pathData.specID = pathData.specID or talentData.specID
+        pathData.subTreeID = pathData.subTreeID or talentData.subTreeID
+    end
+    local loadoutPath = LPL.BuildStore:FormatLoadoutPath(pathData, importName)
+    importName = loadoutPath
 
     local sections = {}
     local existingBuild = LPL.BuildStore:FindByLoadoutPath(loadoutPath)
