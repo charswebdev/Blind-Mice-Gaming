@@ -16,6 +16,7 @@ The **player-facing install path** for every Blind Mice Gaming addon and the fir
 
 ## Features
 
+- **2026-12-01:** Retail Interface **120107** (patch 12.1.7) shipped on Accessibility Helper **3.8.2**, AllQuest **1.1.7** (data packs stay 1.0.0), Alt Manager **1.0.3**, Sparkle Guide **1.2.2**, Cooldown Assist **1.1.2**, Exploration **2.0.4**, FPSDiag **0.3.3**, Light Paws Loadouts **1.3.7**, and WowGPS **1.0.5**. MoP stays **50504**, Anniversary **20506**, Classic Era **11509**, and WoW Forever **16002**. Older Interface numbers stay so earlier patches still load.
 - **2026-12-01:** Light Paws Loadouts (Retail) **1.3.6**. Imported talent names use Class | Specialization | Hero. The red New button no longer sits in the saved-builds list.
 - **2026-12-01:** Light Paws Loadouts (Retail) **1.3.5**. Talent Activate spends the saved points and leaves the current talents in place if none of those points land.
 - **2026-11-29:** Light Paws Loadouts (Retail) **1.3.4**. Addon Set Activate turns on only the addons checked in that set. Other addons are turned off.

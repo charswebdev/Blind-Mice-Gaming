@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **0.3.2** |
+| Version | **0.3.3** |
 | Type | In-game FPS / addon-cost diagnostic |
 | Folder | `FPSDiag/` |
-| Clients | Retail 11.0.7+ profiler API through patch 12.1.5 (`120105`, `120100`) |
+| Clients | Retail 11.0.7+ profiler API through patch 12.1.7 (`120107`, `120105`, `120100`) |
 | SavedVariables | `FPSDiagDB` |
 | Slash | `/fps` panel · `overlay` · `record` · `mem` · `vram` · `av` · `help` |
 
@@ -19,6 +19,8 @@ Uses Blizzard `C_AddOnProfiler` only. It does **not** enable the old `scriptProf
 `Tools.lua` is **runtime Lua** (memory/VRAM/AV). It is not an author-tools folder — do not delete it in a “move tools out” cleanup.
 
 ## Features
+
+- **0.3.3:** Retail Interface `120107` for patch 12.1.7. Older Interface numbers stay.
 
 - Overlay: FPS, cause (`OK`, `Addon`, `Game`, `Lag`, `Settings`), heaviest name (or `Game UI`).
 - Panel: addon time vs leftover client time; ranked list with Game UI mixed in; hitch count; memory; zone/combat/nameplates/latency/CPU-bound.

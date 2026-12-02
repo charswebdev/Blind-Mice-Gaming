@@ -3,11 +3,11 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **3.8.1** |
+| Version | **3.8.2** |
 | Type | In-game addon (VI / TTS) |
 | Folder | `AccessibilityHelper/` |
 | Author tools | `Tools/AccessibilityHelper/` (release checklists; not in the addon zip) |
-| Clients | Retail (`120105`, `120100`), MoP Classic, Cata, Wrath, TBC, Classic Era (`11509` / `11508`) |
+| Clients | Retail (`120107`, `120105`, `120100`), MoP Classic (`50504`), Anniversary (`20506`), Cata, Wrath, TBC, Classic Era (`11509` / `11508`) |
 | SavedVariables | `AccessibilityHelperDB` (account) |
 | Install | BMG Updater folder `AccessibilityHelper` |
 | Slash | `/ah` window · `/ah commands` · `/ahstop` · `/ahrepeat` · `/ahclear` · `/ahs` TTS test · `/ahtt` TomTom · `/ahz` Zygor |
@@ -22,6 +22,8 @@ Version numbers stay short on purpose (3.6.2, then 3.6.3) — not 3.6.18-style p
 ## Features
 
 3.8.1 speaks your pet's actions only. Another player's pet stays quiet. It loads the same files and window as Accessibility Helper - WoW Forever 1.5.2.
+
+- **3.8.2:** Retail Interface `120107` for patch 12.1.7. MoP stays `50504`, Anniversary `20506`, and Classic Era `11509`. Older Interface numbers stay.
 
 - `/ah` opens Tooltip, Speech, Status, Arrows, Rewards, Combat, Chat, and Commands.
 - Tooltip reads on the key. TomTom is `/ahtt`. Zygor is `/ahz`.

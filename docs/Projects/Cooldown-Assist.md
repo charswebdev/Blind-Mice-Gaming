@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.1.1** |
+| Version | **1.1.2** |
 | Type | In-game cooldown / buff-fade TTS (VI) |
 | Folder | `CooldownAssist/` |
-| Clients | Retail (`120105`, `120100`) + Classic flavors (toc Interface list matches AH) |
+| Clients | Retail (`120107`, `120105`, `120100`) + Classic flavors (MoP `50504`, Anniversary `20506`, Era `11509`) |
 | SavedVariables | `CooldownAssistDB` |
 | Slash | `/ca` settings · `/ca c` speak ready · `/ca scan` · `/ca rebuild` · `/cas` TTS test |
 
@@ -17,6 +17,8 @@ Announces when tracked cooldowns become **ready** (`Barkskin ready.`) and when m
 Retail-only discovery (toys, some teleports, modern skill lines) **degrades** on Classic instead of erroring.
 
 ## Features
+
+- **1.1.2:** Retail Interface `120107` for patch 12.1.7. MoP stays `50504`, Anniversary `20506`, and Classic Era `11509`. Older Interface numbers stay.
 
 - Tracks class/combat abilities, racials, pet abilities, teleports, hearth, toys, skyriding/general utilities, equipped on-use gear, bag consumables (potions, flasks, food, bandages, healthstones).
 - Ignores cooldowns under **5 seconds**.

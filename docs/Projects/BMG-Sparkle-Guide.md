@@ -3,11 +3,11 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.2.1** retail and **1.2.1** WoW Forever |
+| Version | **1.2.2** retail and **1.2.1** WoW Forever |
 | Type | In-game sparkle and spoken guide for the object in front of you |
 | Retail folder | `BMGSparkleGuide/` |
 | Forever folder | `BMGSparkleGuide-forever/` |
-| Retail clients | `120105`, `120100`, `120007`, `120001` |
+| Retail clients | `120107`, `120105`, `120100`, `120007`, `120001` |
 | Forever clients | `16002`, `16001`, `16000`, `121500`, `121000` |
 | SavedVariables | `BMGSparkleGuideDB` on retail, `BMGSparkleGuideForeverDB` on WoW Forever |
 | Slash | `/sg` and `/sparkleguide` |
@@ -21,6 +21,8 @@ It is its own addon. It does not load NodeSight Sparkles, does not read that add
 The WoW Forever copy is the same window, the same voice clips, and the same profile code. It loads only in `_forever_`. Do not install `BMGSparkleGuide/` into `_forever_`, and do not install `BMGSparkleGuide-forever/` into `_retail_`.
 
 ## Features
+
+- **1.2.2:** Retail Interface `120107` for patch 12.1.7. Older Interface numbers stay. Forever stays **1.2.1** on `16002`.
 
 - The sparkle follows the nameplate of the soft-interact object. Styles are Light beam, Twinkle, Glints, Pollen, and Star crown. Light beam is the default: a wide column, gold at the base and white at the top, with rising motes and a ground ring. It grows when the camera moves in, so the beacon stays large on the node. Size runs from 60 to 240.
 - Colors are Gold and white, Nature, Arcane, Frost, Fire, Shadow, Holy, Blood, White, Sun, Fel, Sea, Royal blue, Rose, Copper, and Moon. Each beam stays in that color, so a green stays green and a blue stays blue. Royal blue is a deep blue with a bright blue core.

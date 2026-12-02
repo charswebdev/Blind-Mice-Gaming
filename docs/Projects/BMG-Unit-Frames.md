@@ -11,7 +11,7 @@ Separate package per WoW flavor — own folder, own SavedVariables, own updater 
 
 | Flavor | Client | Folder | SavedVariables | Interface |
 |--------|--------|--------|----------------|-----------|
-| Retail (Midnight) | `_retail_` | `BMG-Unit-frames/` | `BMGUnitFramesDB` | `120105`, `120100`, `120007`, `120005`, `120001` |
+| Retail (Midnight) | `_retail_` | `BMG-Unit-frames/` | `BMGUnitFramesDB` | `120107`, `120105`, `120100`, `120007`, `120005`, `120001` |
 | Classic Era + Hardcore | `_classic_era_` | `BMG-Unit-frames-classic-era/` | `BMGUnitFramesClassicEraDB` | `11509`, `11508` |
 | Anniversary (TBC) | `_anniversary_` | `BMG-Unit-frames-anniversary/` | `BMGUnitFramesAnniversaryDB` | `20506`, `20505` |
 | Classic (MoP) | `_classic_` | `BMG-Unit-frames-classic/` | `BMGUnitFramesClassicDB` | `50504`, `50503` |

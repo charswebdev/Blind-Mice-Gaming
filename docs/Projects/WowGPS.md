@@ -3,11 +3,11 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.0.4** |
+| Version | **1.0.5** |
 | Type | In-game GPS / step-by-step travel |
 | Folder | `wowgps/` |
 | Author tools | `Tools/wowgps/` — destination/entrance builders, HandyNotes reference dumps |
-| Clients | Retail (`120105`, `120100`) + MoP/Cata/Wrath/TBC/Era Interface IDs in toc |
+| Clients | Retail (`120107`, `120105`, `120100`) + MoP (`50504`) / Anniversary (`20506`) / Cata / Wrath / TBC / Era (`11509`) Interface IDs in toc |
 | SavedVariables | `WowGPSDB` |
 | Optional | **Zygor Guides Viewer** (pathfinding) · TomTom |
 | License | GPL-3.0 (HereBeDragons / Ace stack) |
@@ -19,6 +19,8 @@ In-game GPS: search destinations, build a **smart route** (flight, portal, dunge
 0.4.x grew the window and Route “Use item” layout; **1.0.0** is the first stable updater offer. **1.0.1** adds Retail Interface `120105` for patch 12.1.5. **1.0.2** adds the Profiles tab for saved waypoints. **1.0.3** adds Labyrinth to the Search and Add type dropdowns. **1.0.4** fixes the import dialog so a missing `end` no longer stops the addon from loading.
 
 ## Features
+
+- **1.0.5:** Retail Interface `120107` for patch 12.1.7. MoP stays `50504`, Anniversary `20506`, and Classic Era `11509`. Older Interface numbers stay. WoW Forever stays **1.1.6**.
 
 - Search, Route, Saved, Profiles, and Add tabs.
 - Travel regions, map coords, route validator.

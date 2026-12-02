@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** (journal data plan phases 0–5 complete) |
-| Version | **1.1.6** (addon toc + updater catalog; Retail Interface `120105`; data packs stay `1.0.0`) |
+| Version | **1.1.7** (addon toc + updater catalog; Retail Interface `120107`; data packs stay `1.0.0`) |
 | Type | In-game quest tracker + questline journal + expansion data plugins |
 | Folders | `AllQuest/` (runtime) · `AllQuest_Data_*` (one pack per expansion) |
 | Author tools | `Tools/AllQuest/` — extractors, wago DB2 cache, ID census (gitignored) |
@@ -20,6 +20,8 @@ It is original Blind Mice Gaming data. Third-party quest addons are an **integer
 World-quest / repeatable journal buckets stay **visible** by default (setting can hide them).
 
 ## Features
+
+- **1.1.7:** Retail Interface `120107` for patch 12.1.7. MoP stays `50504`, Anniversary `20506`, and Classic Era `11509`. Older Interface numbers stay. Data packs stay `1.0.0`.
 
 ### Tracker
 

@@ -1954,7 +1954,7 @@ local function Build()
     Paint(footerBar, BG, nil)
     local footer = footerBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     footer:SetPoint("LEFT", 12, 0)
-    footer:SetText("v3.8.1")
+    footer:SetText("v3.8.2")
     footer:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 
     frame:SetScript("OnKeyDown", function(self, key)

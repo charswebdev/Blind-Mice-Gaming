@@ -23,19 +23,19 @@ Commit, push, and GitHub releases happen **only when asked**.
 
 | Document | Status | Version (catalog / toc) |
 |----------|--------|-------------------------|
-| [Accessibility Helper - Retail](Accessibility-Helper.md) | Shipped | 3.8.1 |
+| [Accessibility Helper - Retail](Accessibility-Helper.md) | Shipped | 3.8.2 |
 | [Accessibility Helper - WoW Forever](Accessibility-Helper-Forever.md) | Shipped | 1.5.2 |
-| [AllQuest](AllQuest.md) | Shipped | 1.1.6 |
+| [AllQuest](AllQuest.md) | Shipped | 1.1.7 |
 | [AllQuest - WoW Forever](AllQuest-Forever.md) | Shipped | 1.0.0 |
 | [BMG Unit Frames](BMG-Unit-Frames.md) | Removed | — |
-| [BMG Alt Manager](BMG-Alt-Manager.md) | Midnight 1.0.2 shipped. Forever 1.0.1 shipped. | 1.0.2 / 1.0.1 |
-| [BMG Sparkle Guide](BMG-Sparkle-Guide.md) | Retail and Forever shipped | 1.2.1 / 1.2.1 |
-| [Cooldown Assist](Cooldown-Assist.md) | Shipped | 1.1.1 |
-| [Exploration](Exploration.md) | Shipped | 2.0.3 |
-| [FPSDiag](FPSDiag.md) | Shipped | 0.3.2 |
-| [WowGPS](WowGPS.md) | Shipped | 1.0.4 |
+| [BMG Alt Manager](BMG-Alt-Manager.md) | Midnight 1.0.3 shipped. Forever 1.0.1 shipped. | 1.0.3 / 1.0.1 |
+| [BMG Sparkle Guide](BMG-Sparkle-Guide.md) | Retail and Forever shipped | 1.2.2 / 1.2.1 |
+| [Cooldown Assist](Cooldown-Assist.md) | Shipped | 1.1.2 |
+| [Exploration](Exploration.md) | Shipped | 2.0.4 |
+| [FPSDiag](FPSDiag.md) | Shipped | 0.3.3 |
+| [WowGPS](WowGPS.md) | Shipped | 1.0.5 |
 | [WowGPS - WoW Forever](WowGPS-Forever.md) | Shipped | 1.1.6 |
-| [Light Paws Loadouts (Retail)](Light-Paws-Loadouts-Retail.md) | Shipped | 1.3.6 |
+| [Light Paws Loadouts (Retail)](Light-Paws-Loadouts-Retail.md) | Shipped | 1.3.7 |
 | [Light Paws Loadouts - Classic Era](Light-Paws-Loadouts-Classic-Era.md) | Shipped | 1.0.1 |
 | [Light Paws Loadouts - WoW Forever](Light-Paws-Loadouts-Forever.md) | Shipped (phase 5) | 1.5.5 |
 | [Light Paws - Anniversary](Light-Paws-Loadouts-Anniversary.md) | Planned | — |

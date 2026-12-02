@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.3.6** |
+| Version | **1.3.7** |
 | Type | In-game composite loadout vault |
 | Folder | `lpl/` |
-| Clients | Retail (`120105`, `120100`, `120007`, `120001`) |
+| Clients | Retail (`120107`, `120105`, `120100`, `120007`, `120001`) |
 | SavedVariables | `LPLDB` |
 | Slash | `/lpl` opens the window. `/lpl act` applies one saved build and does not open the window. |
 | Optional | LibTalentTree-1.0 (bundled) |
@@ -57,6 +57,7 @@ This is the pattern every Classic flavor is supposed to **clone for UX** while r
 - **1.3.4:** Addon Set Activate turns on only the addons checked in that set and its linked sets. Other addons are turned off. Protected addons and Blizzard addons stay on.
 - **1.3.5:** Talent Activate no longer saves an empty Blizzard tree when the saved points do not land. It waits until the reset is visible, spends the saved points, and leaves the current talents in place if none of those points apply.
 - **1.3.6:** Imported talent names use `Class | Specialization | Hero` instead of `>`. The red New button no longer sits in the saved-builds list when builds are already there.
+- **1.3.7:** Retail Interface `120107` for patch 12.1.7. Older Interface numbers stay so 12.1.5 and 12.1.0 still load.
 - **1.3.3:** Saved Builds Import sits in the footer row with New Build, Edit, Activate, Export, Limits, and Delete. The editor still has its own Import button.
 
 ## Development plan

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|--------|
-| Status | **Midnight 1.0.2 shipped. Forever 1.0.1 shipped.** |
-| Version | Midnight 1.0.2. WoW Forever 1.0.1 |
+| Status | **Midnight 1.0.3 shipped. Forever 1.0.1 shipped.** |
+| Version | Midnight 1.0.3. WoW Forever 1.0.1 |
 | Type | In-game alt manager for every WoW flavor except Season of Discovery |
 | Design folder | `docs/Projects/BMG-Alt-Manager/` |
 | Code folders | Midnight: `BMGAM`, plus `BMGAM_Account`, `BMGAM_Quests`, `BMGAM_Achievements`, and `BMGAM_Collections`. WoW Forever: `BMGAM-forever` at 1.0.1, in the catalog |
@@ -23,6 +23,7 @@ The long notes, the open questions, and the drawings live in [`BMG-Alt-Manager/`
 Locked so far:
 
 - The window stays closed until `/bmgam`, the minimap button, or the Titan Panel launcher opens it.
+- **1.0.3:** Midnight Interface `120107` for patch 12.1.7. Older Interface numbers stay. WoW Forever stays 1.0.1.
 - On open, the selected character is the one the player is logged into. The right page says “Logged in now” for that character.
 - Left roster, one bordered card per character. Above the roster, Sort By is Class, Faction, Item Level, Gold, Level, Race, or Realm, and Order is Ascending or Descending. The choice is remembered. Line 1 is the real class icon and the name in gold. Line 2 is Level, Race, then Item Level in the item’s quality color. Line 3 is Server, then Faction, meaning Alliance or Horde. Alliance is blue. Horde is red. Line 4 is Money, with a gold coin, a silver coin, and a copper coin beside the amounts.
 - The right header uses the real race portrait, not the class icon.

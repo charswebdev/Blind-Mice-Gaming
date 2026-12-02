@@ -3,11 +3,11 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **2.0.3** |
+| Version | **2.0.4** |
 | Type | In-game outdoor exploration / lorewalking-style route guide |
 | Folder | `Exploration/` |
 | Author tools | `Tools/Exploration/` — route audits, AreaTable caches, reorder scripts |
-| Clients | **Retail** (`120105`, `120100`) only in the current toc |
+| Clients | **Retail** (`120107`, `120105`, `120100`) only in the current toc |
 | SavedVariables | `ExplorationDB` |
 | Optional | TomTom |
 
@@ -18,6 +18,8 @@ An outdoor **zone exploration guide**: ordered routes, map/minimap overlays, way
 Generated route Lua **ships** in `Data/Routes/Generated.lua`. Python that builds or audits it lives under Tools, not in the addon zip.
 
 ## Features
+
+- **2.0.4:** Retail Interface `120107` for patch 12.1.7. Older Interface numbers stay.
 
 - Segmented routes with progress, learned-route state, and conditions.
 - World map and minimap overlays; TomTom waypoints.
