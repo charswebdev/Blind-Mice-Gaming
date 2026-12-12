@@ -157,10 +157,11 @@ function LPL.AddonSetStore:GetSummaryLine(set)
     end
     local scopeLabel = set.scope == self.SCOPE_CHARACTER and "Character" or "Account"
     local count = type(set.addons) == "table" and #set.addons or 0
+    local enabled = self:CountEnabledInList(set.addons, set.scope)
     local includeCount = type(set.includes) == "table" and #set.includes or 0
     local missing = self:CountMissingAddons(set.addons)
     local parts = {
-        string.format("%s · %d addon%s", scopeLabel, count, count == 1 and "" or "s"),
+        string.format("%s · %d of %d enabled", scopeLabel, enabled, count),
     }
     if includeCount > 0 then
         parts[#parts + 1] = string.format("%d linked", includeCount)
@@ -175,14 +176,37 @@ function LPL.AddonSetStore:GetSummaryWarning(set)
     return self:CountMissingAddons(set and set.addons) > 0
 end
 
+local function PlainString(value)
+    local ok, text = pcall(function()
+        if type(value) ~= "string" or value == "" then
+            return nil
+        end
+        return value
+    end)
+    if ok then
+        return text
+    end
+    return nil
+end
+
 function LPL.AddonSetStore:GetCharacterToken()
+    -- The in-game addon list checks this character by GUID. A name can match
+    -- a different character on another realm and report the wrong enable state.
     if UnitGUID then
-        local guid = UnitGUID("player")
-        if type(guid) == "string" and guid ~= "" then
-            return guid
+        local ok, guid = pcall(UnitGUID, "player")
+        local text = ok and PlainString(guid) or nil
+        if text then
+            return text
         end
     end
-    return UnitName and UnitName("player") or nil
+    if UnitName then
+        local ok, name = pcall(UnitName, "player")
+        local text = ok and PlainString(name) or nil
+        if text then
+            return text
+        end
+    end
+    return nil
 end
 
 function LPL.AddonSetStore:GetEnableCharacterArg(scope)
@@ -550,11 +574,30 @@ function LPL.AddonSetStore:BuildDisplayEntries(options)
 
         if #visibleRoots > 0 then
             local categoryKey = category
+            local addonCount = 0
+            local enabledCount = 0
+            local function CountBranch(info)
+                addonCount = addonCount + 1
+                if self:IsAddonEnabledLive(info.name, options.scope, info.index) then
+                    enabledCount = enabledCount + 1
+                end
+                local kids = children[info.name]
+                if kids then
+                    for _, child in ipairs(kids) do
+                        CountBranch(child)
+                    end
+                end
+            end
+            for _, root in ipairs(roots) do
+                CountBranch(root)
+            end
             entries[#entries + 1] = {
                 kind = "header",
                 category = category,
                 categoryKey = categoryKey,
                 collapsed = collapsed[categoryKey] == true,
+                addonCount = addonCount,
+                enabledCount = enabledCount,
             }
             if not collapsed[categoryKey] then
                 for _, root in ipairs(visibleRoots) do
@@ -606,13 +649,81 @@ function LPL.AddonSetStore:BuildDisplayEntries(options)
     return entries
 end
 
-function LPL.AddonSetStore:IsAddonEnabledLive(name, scope)
-    if not name or not C_AddOns or not C_AddOns.GetAddOnEnableState then
+function LPL.AddonSetStore:ReadEnableState(target, character)
+    if target == nil or not C_AddOns or not C_AddOns.GetAddOnEnableState then
+        return nil
+    end
+    local ok, state
+    if character then
+        ok, state = pcall(C_AddOns.GetAddOnEnableState, target, character)
+    else
+        ok, state = pcall(C_AddOns.GetAddOnEnableState, target)
+    end
+    if not ok then
+        return nil
+    end
+    local numOk, num = pcall(tonumber, state)
+    if not numOk or type(num) ~= "number" then
+        return nil
+    end
+    return num
+end
+
+function LPL.AddonSetStore:EnableStateAll()
+    local all = 2
+    if Enum and Enum.AddOnEnableState and Enum.AddOnEnableState.All ~= nil then
+        local ok, value = pcall(function()
+            return Enum.AddOnEnableState.All
+        end)
+        if ok then
+            local numOk, num = pcall(tonumber, value)
+            if numOk and type(num) == "number" then
+                all = num
+            end
+        end
+    end
+    return all
+end
+
+function LPL.AddonSetStore:IsAddonEnabledLive(name, scope, index)
+    if not name and not index then
         return false
     end
-    local character = self:GetEnableCharacterArg(scope)
-    local state = C_AddOns.GetAddOnEnableState(name, character)
-    return (tonumber(state) or 0) > 0
+    -- Always the character logged in. Asking with no character also counts
+    -- addons that are enabled only on some other character, so the total is
+    -- higher than the addon list. A checked addon for this character is All.
+    local character = self:GetCharacterToken()
+    local state = self:ReadEnableState(index or name, character)
+    if state == nil and index and name and index ~= name then
+        state = self:ReadEnableState(name, character)
+    end
+    if state == nil then
+        return false
+    end
+    return state == self:EnableStateAll()
+end
+
+function LPL.AddonSetStore:CountEnabledInList(addons, scope)
+    local enabled = 0
+    if type(addons) ~= "table" then
+        return 0
+    end
+    for _, name in ipairs(addons) do
+        if type(name) == "string" and name ~= "" and self:IsAddonEnabledLive(name, scope) then
+            enabled = enabled + 1
+        end
+    end
+    return enabled
+end
+
+function LPL.AddonSetStore:CountLiveEnabledAddons(scope)
+    local enabled = 0
+    for _, info in ipairs(self:GetInstalledAddons()) do
+        if self:IsAddonEnabledLive(info.name, scope, info.index) then
+            enabled = enabled + 1
+        end
+    end
+    return enabled
 end
 
 function LPL.AddonSetStore:CaptureLiveEnabledAddons(scope)
@@ -735,7 +846,15 @@ function LPL.AddonSetStore:GetEditorStatusLine(draft)
     local count = type(draft.addons) == "table" and #draft.addons or 0
     local includeCount = type(draft.includes) == "table" and #draft.includes or 0
     local missing = self:CountMissingAddons(draft.addons)
-    local parts = { string.format("%s · %d addon%s selected", scopeLabel, count, count == 1 and "" or "s") }
+    local enabledNow = self:CountLiveEnabledAddons(draft.scope)
+    local parts = {
+        string.format(
+            "%s · %d selected · %d enabled now",
+            scopeLabel,
+            count,
+            enabledNow
+        ),
+    }
     if includeCount > 0 then
         parts[#parts + 1] = string.format("%d linked set%s", includeCount, includeCount == 1 and "" or "s")
     end

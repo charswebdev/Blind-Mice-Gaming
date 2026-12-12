@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Status | **Shipped** |
-| Version | **1.3.7** |
+| Version | **1.3.8** |
 | Type | In-game composite loadout vault |
 | Folder | `lpl/` |
 | Clients | Retail (`120107`, `120105`, `120100`, `120007`, `120001`) |
@@ -58,6 +58,7 @@ This is the pattern every Classic flavor is supposed to **clone for UX** while r
 - **1.3.5:** Talent Activate no longer saves an empty Blizzard tree when the saved points do not land. It waits until the reset is visible, spends the saved points, and leaves the current talents in place if none of those points apply.
 - **1.3.6:** Imported talent names use `Class | Specialization | Hero` instead of `>`. The red New button no longer sits in the saved-builds list when builds are already there.
 - **1.3.7:** Retail Interface `120107` for patch 12.1.7. Older Interface numbers stay so 12.1.5 and 12.1.0 still load.
+- **1.3.8:** Addon Sets count the addons enabled for this character, the same list the in-game addon window uses. A category header shows that count. Update replaces the checklist with those addons. Save keeps it. An addon that is enabled only on another character is not counted.
 - **1.3.3:** Saved Builds Import sits in the footer row with New Build, Edit, Activate, Export, Limits, and Delete. The editor still has its own Import button.
 
 ## Development plan
@@ -94,6 +95,7 @@ Desktop siblings: **LPTM** (talent planner) and **LPLM** (loadout catalog + comm
 - A long talent or action bar name painted outside the Loadout link box and over the unlink buttons. The box now grows to the wrapped name.
 - Clicking a talent, pressing Update, or saving a build reloaded the whole class, hero, and spec trees, and asked the game to rebuild the talent view once per node. The view is loaded once per specialization and hero tree. Later clicks only repaint the nodes.
 - Addon Set Activate left extra addons enabled. Per-character enable flags override the account list, and Activate was not clearing this character. Activate now turns every addon off for this character, then turns on only the addons checked in the set and its linked sets. Protected addons and Blizzard addons stay on.
+- Addon Sets counted an addon as enabled when it was on for any character. The in-game addon list shows this character only. The count and Update now use this character, and an addon is counted only when it is fully enabled.
 - Talent Activate reset the Blizzard tree and then saved that empty tree when the node list still showed the old ranks, so none of the saved points were purchased. Activate now waits until that reset is visible, purchases the saved points, and rolls the reset back if no points land.
 - Imported talent names were joined with `>`. They are now `Class | Specialization | Hero`. The red New button was still drawn in the middle of Saved Builds after Import moved to the footer. That button stays hidden while the build list is showing.
 - The Saved Builds Import button sat in the black list, above the footer. A button with no anchor is placed at the top-left of the footer bar, and that bar is nearly black, so it looked like it was floating in the list. Import is now in the footer row, and unused buttons stay on that row if they are shown.

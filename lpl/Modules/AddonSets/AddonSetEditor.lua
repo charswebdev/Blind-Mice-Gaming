@@ -274,6 +274,7 @@ function LPL.AddonSetEditor:Create(parent)
             selectedMap = MembershipMap(),
             collapsed = frame.collapsedCategories,
             draftAddons = frame.draft.addons,
+            scope = frame.draft.scope,
         })
         for _, entry in ipairs(entries) do
             frame.filtered[#frame.filtered + 1] = entry
@@ -353,7 +354,7 @@ function LPL.AddonSetEditor:Create(parent)
             row.liveLabel = live
 
             check:SetScript("OnClick", function(self)
-                if not frame.draft or not row.addonName then
+                if frame.suppressCheck or not frame.draft or not row.addonName then
                     return
                 end
                 frame.draft.addons = LPL.AddonSetStore:SetMembership(frame.draft.addons, row.addonName, self:GetChecked())
@@ -489,7 +490,11 @@ function LPL.AddonSetEditor:Create(parent)
                     else
                         row.expandIcon:SetTexture("Interface\\Buttons\\UI-MinusButton-UP")
                     end
-                    row.headerLabel:SetText(entry.category or "Other")
+                    row.headerLabel:SetText(string.format(
+                        "%s · %d enabled",
+                        entry.category or "Other",
+                        tonumber(entry.enabledCount) or 0
+                    ))
                     row.lock:Hide()
                     row.check:Hide()
                     row.addonIcon:Hide()
@@ -549,7 +554,7 @@ function LPL.AddonSetEditor:Create(parent)
                         else
                             row.label:SetTextColor(LPL.Theme:GetColor("textBright"))
                         end
-                        local enabled = LPL.AddonSetStore:IsAddonEnabledLive(info.name, scope)
+                        local enabled = LPL.AddonSetStore:IsAddonEnabledLive(info.name, scope, info.index)
                         row.liveLabel:SetText(enabled and "on" or "off")
                         if enabled then
                             row.liveLabel:SetTextColor(0.45, 0.9, 0.5)
@@ -557,7 +562,10 @@ function LPL.AddonSetEditor:Create(parent)
                             row.liveLabel:SetTextColor(LPL.Theme:GetColor("textMuted"))
                         end
                     end
+                    row.check:SetChecked(false)
+                    frame.suppressCheck = true
                     row.check:SetChecked(selectedMap[info.name] == true)
+                    frame.suppressCheck = false
                     row.label:ClearAllPoints()
                     if hasIcon then
                         row.label:SetPoint("LEFT", row.addonIcon, "RIGHT", 6, 0)
@@ -747,10 +755,13 @@ function LPL.AddonSetEditor:Create(parent)
             return
         end
         self.draft.addons = LPL.AddonSetStore:CaptureLiveEnabledAddons(self.draft.scope)
+        self.showSelectedOnly = false
+        if self.selectedOnly then
+            self.selectedOnly:SetChecked(false)
+        end
         self:RebuildList()
         print(string.format(
-            "|cff33cc33LPL:|r Updated set from currently enabled %s addons (%d).",
-            self.draft.scope == LPL.AddonSetStore.SCOPE_CHARACTER and "character" or "account",
+            "|cff33cc33LPL:|r Updated the checklist from this character's enabled addons (%d). Save to keep it.",
             #self.draft.addons
         ))
     end
