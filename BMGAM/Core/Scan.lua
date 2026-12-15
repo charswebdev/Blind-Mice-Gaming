@@ -44,9 +44,38 @@ local function JourneyKey(name)
     return nil
 end
 
-local function Round(value)
+local function IsSecret(value)
+    if value == nil or type(issecretvalue) ~= "function" then
+        return false
+    end
+    local ok, secret = pcall(issecretvalue, value)
+    return ok and secret == true
+end
+
+local function PlainNumber(value)
+    if value == nil then
+        return nil
+    end
+    if IsSecret(value) then
+        if type(string.concat) ~= "function" then
+            return nil
+        end
+        local ok, text = pcall(string.concat, value)
+        if not ok or IsSecret(text) or type(text) ~= "string" or text == "" or text == "nil" then
+            return nil
+        end
+        value = text
+    end
     local ok, number = pcall(tonumber, value)
-    if not ok or type(number) ~= "number" then
+    if not ok or IsSecret(number) or type(number) ~= "number" then
+        return nil
+    end
+    return number
+end
+
+local function Round(value)
+    local number = PlainNumber(value)
+    if not number then
         return 0
     end
     return math.floor(number + 0.5)
@@ -102,8 +131,8 @@ local function RatingPercent(reader, rating)
     if not ok then
         return 0
     end
-    local numberOk, number = pcall(tonumber, value)
-    if numberOk and type(number) == "number" then
+    local number = PlainNumber(value)
+    if number then
         return number
     end
     return 0
@@ -137,19 +166,7 @@ local function SafeText(value)
 end
 
 local function AsNumber(value)
-    if value == nil then
-        return nil
-    end
-    if type(issecretvalue) == "function" and issecretvalue(value) then
-        if type(canaccessvalue) ~= "function" or not canaccessvalue(value) then
-            return nil
-        end
-    end
-    local ok, number = pcall(tonumber, value)
-    if ok and type(number) == "number" then
-        return number
-    end
-    return nil
+    return PlainNumber(value)
 end
 
 local function IsPositive(value)
@@ -4167,18 +4184,11 @@ function Scan.Capture(create, fresh, lists)
     end
     record.specName = specName
     local function UnitNumber(first, second)
-        local function AsNumber(value)
-            local ok, number = pcall(tonumber, value)
-            if ok and type(number) == "number" then
-                return number
-            end
-            return 0
-        end
         local effective = AsNumber(second)
-        if effective > 0 then
+        if effective and effective > 0 then
             return effective
         end
-        return AsNumber(first)
+        return AsNumber(first) or 0
     end
     local strength, stamina, armor = 0, 0, 0
     if UnitStat then
@@ -4192,9 +4202,9 @@ function Scan.Capture(create, fresh, lists)
         strength = Round(strength),
         stamina = Round(stamina),
         armor = Round(armor),
-        crit = Round(GetCritChance and GetCritChance() or 0),
-        haste = Round(GetHaste and GetHaste() or 0),
-        mastery = Round(GetMasteryEffect and GetMasteryEffect() or 0),
+        crit = Round(GetCritChance and GetCritChance()),
+        haste = Round(GetHaste and GetHaste()),
+        mastery = Round(GetMasteryEffect and GetMasteryEffect()),
         versatility = Versatility(),
     }
     local talents, heroName = ReadTalents()

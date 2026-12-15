@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|--------|
-| Status | **Midnight 1.0.3 shipped. Forever 1.0.1 shipped.** |
-| Version | Midnight 1.0.3. WoW Forever 1.0.1 |
+| Status | **Midnight 1.0.4 shipped. Forever 1.0.1 shipped.** |
+| Version | Midnight 1.0.4. WoW Forever 1.0.1 |
 | Type | In-game alt manager for every WoW flavor except Season of Discovery |
 | Design folder | `docs/Projects/BMG-Alt-Manager/` |
 | Code folders | Midnight: `BMGAM`, plus `BMGAM_Account`, `BMGAM_Quests`, `BMGAM_Achievements`, and `BMGAM_Collections`. WoW Forever: `BMGAM-forever` at 1.0.1, in the catalog |
@@ -24,6 +24,7 @@ Locked so far:
 
 - The window stays closed until `/bmgam`, the minimap button, or the Titan Panel launcher opens it.
 - **1.0.3:** Midnight Interface `120107` for patch 12.1.7. Older Interface numbers stay. WoW Forever stays 1.0.1.
+- **1.0.4:** A character scan does not compare Midnight secret stat numbers. Strength, stamina, armor, crit, haste, and mastery are stored when the client allows the number to be read. Otherwise that stat stays 0.
 - On open, the selected character is the one the player is logged into. The right page says “Logged in now” for that character.
 - Left roster, one bordered card per character. Above the roster, Sort By is Class, Faction, Item Level, Gold, Level, Race, or Realm, and Order is Ascending or Descending. The choice is remembered. Line 1 is the real class icon and the name in gold. Line 2 is Level, Race, then Item Level in the item’s quality color. Line 3 is Server, then Faction, meaning Alliance or Horde. Alliance is blue. Horde is red. Line 4 is Money, with a gold coin, a silver coin, and a copper coin beside the amounts.
 - The right header uses the real race portrait, not the class icon.
@@ -111,6 +112,7 @@ Scan rules, once code starts: bags and worn gear on login. Currencies, reputatio
 
 ## What did not work
 
+- `UnitStat` and `UnitArmor` return secret numbers on Midnight. Comparing the effective stat stopped the character scan (`Scan.lua` `UnitNumber`). The scan now stores a plain number when the client allows that number to be read, and 0 when it does not. Crit, haste, and mastery use the same path.
 - Clicking Forget did not take the character off the roster. The confirmation sat under the character page, so the click landed on the page, and a scan of the character who is logged in put that character straight back. Found on the 2026-11-15 playtest. The confirmation now sits above the window and takes the click. Forget removes that character from this flavor’s roster, quests, achievements, and manuscripts. A scan during this play session does not add them again. Logging that character in later records them again. The character in the game is not deleted. Shipped on 2026-11-15 as Midnight 1.0.2 and WoW Forever 1.0.1.
 - The first vault requirement line stored the client’s format sentence with `%d` still in it, and used the raid sentence for Dungeons and World. The Great Vault fills that sentence with the slot’s own threshold, and only Raids use the raid sentence. Found on the 2026-10-31 playtest.
 - The reward item level was stored (World tier 11 was 305) but the line was anchored under the tier line, so it collapsed and did not draw. Each slot line is now placed on the slot itself. Found on the 2026-10-31 playtest.

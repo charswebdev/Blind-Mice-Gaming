@@ -28,7 +28,7 @@ Commit, push, and GitHub releases happen **only when asked**.
 | [AllQuest](AllQuest.md) | Shipped | 1.1.7 |
 | [AllQuest - WoW Forever](AllQuest-Forever.md) | Shipped | 1.0.0 |
 | [BMG Unit Frames](BMG-Unit-Frames.md) | Removed | — |
-| [BMG Alt Manager](BMG-Alt-Manager.md) | Midnight 1.0.3 shipped. Forever 1.0.1 shipped. | 1.0.3 / 1.0.1 |
+| [BMG Alt Manager](BMG-Alt-Manager.md) | Midnight 1.0.4 shipped. Forever 1.0.1 shipped. | 1.0.4 / 1.0.1 |
 | [BMG Sparkle Guide](BMG-Sparkle-Guide.md) | Retail and Forever shipped | 1.2.2 / 1.2.1 |
 | [Cooldown Assist](Cooldown-Assist.md) | Shipped | 1.1.2 |
 | [Exploration](Exploration.md) | Shipped | 2.0.4 |
