@@ -238,6 +238,12 @@ function LPL.SetListView:Create(parent, config)
         if entry.type == "spec" or entry.type == "hero" then
             return entry.type == "hero" and HERO_HEADER_HEIGHT or SPEC_HEADER_HEIGHT
         end
+        if entry.type == "item" and config.getItemHeight then
+            local custom = config.getItemHeight(entry.item)
+            if type(custom) == "number" and custom > 0 then
+                return custom
+            end
+        end
         return ROW_HEIGHT
     end
 
@@ -607,7 +613,14 @@ function LPL.SetListView:Create(parent, config)
             self.headerEntry = nil
             self.headerKey = nil
             LPL.Theme:ClearListHeaderBackdrop(self)
-            self:SetHeight(ROW_HEIGHT)
+            local rowHeight = ROW_HEIGHT
+            if config.getItemHeight then
+                local custom = config.getItemHeight(item)
+                if type(custom) == "number" and custom > ROW_HEIGHT then
+                    rowHeight = custom
+                end
+            end
+            self:SetHeight(rowHeight)
 
             depth = depth or 0
             local indent = 16 + depth * 14
@@ -630,7 +643,7 @@ function LPL.SetListView:Create(parent, config)
             self.subtitle:Show()
             self.subtitle:SetWordWrap(true)
             self.subtitle:SetJustifyV("TOP")
-            self.subtitle:SetHeight(28)
+            self.subtitle:SetHeight(28 + (rowHeight - ROW_HEIGHT))
             self.subtitle:ClearAllPoints()
             self.subtitle:SetPoint("TOPLEFT", self.title, "BOTTOMLEFT", 0, -2)
             self.subtitle:SetPoint("RIGHT", self, "RIGHT", textRight, 0)

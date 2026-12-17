@@ -159,15 +159,15 @@ function LPL.AddonSetStore:GetSummaryLine(set)
     local count = type(set.addons) == "table" and #set.addons or 0
     local enabled = self:CountEnabledInList(set.addons, set.scope)
     local includeCount = type(set.includes) == "table" and #set.includes or 0
-    local missing = self:CountMissingAddons(set.addons)
+    local missingText = self:FormatMissingAddons(set.addons)
     local parts = {
         string.format("%s · %d of %d enabled", scopeLabel, enabled, count),
     }
     if includeCount > 0 then
         parts[#parts + 1] = string.format("%d linked", includeCount)
     end
-    if missing > 0 then
-        parts[#parts + 1] = string.format("%d missing", missing)
+    if missingText then
+        parts[#parts + 1] = "Missing: " .. missingText
     end
     return table.concat(parts, " · ")
 end
@@ -730,7 +730,7 @@ function LPL.AddonSetStore:CaptureLiveEnabledAddons(scope)
     local list = {}
     local installed = self:GetInstalledAddons()
     for _, info in ipairs(installed) do
-        if self:IsAddonEnabledLive(info.name, scope) then
+        if self:IsAddonEnabledLive(info.name, scope, info.index) then
             list[#list + 1] = info.name
         end
     end
@@ -825,17 +825,36 @@ function LPL.AddonSetStore:CollectExpandedSets(setIDs)
     return result
 end
 
-function LPL.AddonSetStore:CountMissingAddons(addons)
-    local missing = 0
+function LPL.AddonSetStore:ListMissingAddons(addons)
+    local names = {}
     if type(addons) ~= "table" or not C_AddOns or not C_AddOns.DoesAddOnExist then
-        return 0
+        return names
     end
+    local seen = {}
     for _, name in ipairs(addons) do
-        if type(name) == "string" and name ~= "" and not C_AddOns.DoesAddOnExist(name) then
-            missing = missing + 1
+        if type(name) == "string" and name ~= "" and not seen[name] and not C_AddOns.DoesAddOnExist(name) then
+            seen[name] = true
+            names[#names + 1] = name
         end
     end
-    return missing
+    table.sort(names)
+    return names
+end
+
+function LPL.AddonSetStore:CountMissingAddons(addons)
+    return #self:ListMissingAddons(addons)
+end
+
+function LPL.AddonSetStore:FormatMissingAddons(addons)
+    local names = self:ListMissingAddons(addons)
+    if #names == 0 then
+        return nil
+    end
+    local shown = {}
+    for index, name in ipairs(names) do
+        shown[index] = (name:gsub("|", "||"))
+    end
+    return table.concat(shown, ", ")
 end
 
 function LPL.AddonSetStore:GetEditorStatusLine(draft)
@@ -845,7 +864,7 @@ function LPL.AddonSetStore:GetEditorStatusLine(draft)
     local scopeLabel = draft.scope == self.SCOPE_CHARACTER and "Character" or "Account"
     local count = type(draft.addons) == "table" and #draft.addons or 0
     local includeCount = type(draft.includes) == "table" and #draft.includes or 0
-    local missing = self:CountMissingAddons(draft.addons)
+    local missingText = self:FormatMissingAddons(draft.addons)
     local enabledNow = self:CountLiveEnabledAddons(draft.scope)
     local parts = {
         string.format(
@@ -858,8 +877,8 @@ function LPL.AddonSetStore:GetEditorStatusLine(draft)
     if includeCount > 0 then
         parts[#parts + 1] = string.format("%d linked set%s", includeCount, includeCount == 1 and "" or "s")
     end
-    if missing > 0 then
-        parts[#parts + 1] = string.format("%d missing from this install", missing)
+    if missingText then
+        parts[#parts + 1] = "Missing: " .. missingText
     end
     return table.concat(parts, " · ")
 end

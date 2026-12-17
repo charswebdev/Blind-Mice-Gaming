@@ -1,6 +1,6 @@
 local addonName, LPL = ...
 
-LPL.VERSION = "1.3.8"
+LPL.VERSION = "1.3.9"
 LPL.ADDON_NAME = addonName
 
 LPL.Icons = {

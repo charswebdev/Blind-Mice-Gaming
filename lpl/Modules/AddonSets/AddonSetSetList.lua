@@ -40,6 +40,18 @@ function LPL.AddonSetSetList:Create(parent, bottomInset)
         getSubtitle = function(set)
             return LPL.AddonSetStore:GetSummaryLine(set)
         end,
+        getItemHeight = function(set)
+            local text = LPL.AddonSetStore:FormatMissingAddons(set and set.addons)
+            if not text then
+                return 58
+            end
+            local line = "Missing: " .. text
+            local lines = math.ceil(#line / 46)
+            if lines < 2 then
+                return 58
+            end
+            return 58 + (lines - 2) * 14
+        end,
         getSubtitleColor = function(set)
             if LPL.AddonSetStore:GetSummaryWarning(set) then
                 return 1, 0.55, 0.35

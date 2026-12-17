@@ -16,6 +16,7 @@ The **player-facing install path** for every Blind Mice Gaming addon and the fir
 
 ## Features
 
+- **2026-12-17:** Light Paws Loadouts (Retail) **1.3.9**. Addon Sets name each missing addon. Update checks the addons enabled for this character, including ones that were already selected.
 - **2026-12-14:** BMG Alt Manager **1.0.4**. A character scan no longer compares Midnight secret stat numbers. Strength, stamina, armor, crit, haste, and mastery stay 0 when the client will not reveal the number.
 - **2026-12-12:** Light Paws Loadouts (Retail) **1.3.8**. Addon Sets count and Update use the addons enabled for this character. An addon enabled only on another character is not counted.
 - **2026-12-01:** Retail Interface **120107** (patch 12.1.7) shipped on Accessibility Helper **3.8.2**, AllQuest **1.1.7** (data packs stay 1.0.0), Alt Manager **1.0.3**, Sparkle Guide **1.2.2**, Cooldown Assist **1.1.2**, Exploration **2.0.4**, FPSDiag **0.3.3**, Light Paws Loadouts **1.3.7**, and WowGPS **1.0.5**. MoP stays **50504**, Anniversary **20506**, Classic Era **11509**, and WoW Forever **16002**. Older Interface numbers stay so earlier patches still load.

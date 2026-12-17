@@ -83,6 +83,7 @@ function LPL.AddonSetEditor:Create(parent)
     status:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     status:SetPoint("RIGHT", frame, "RIGHT", -20, 0)
     status:SetJustifyH("LEFT")
+    status:SetWordWrap(true)
     status:SetTextColor(LPL.Theme:GetColor("textSecondary"))
     frame.statusLabel = status
 
@@ -562,7 +563,6 @@ function LPL.AddonSetEditor:Create(parent)
                             row.liveLabel:SetTextColor(LPL.Theme:GetColor("textMuted"))
                         end
                     end
-                    row.check:SetChecked(false)
                     frame.suppressCheck = true
                     row.check:SetChecked(selectedMap[info.name] == true)
                     frame.suppressCheck = false

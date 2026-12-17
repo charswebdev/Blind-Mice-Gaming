@@ -310,7 +310,12 @@ function LPL.AddonSetActivate:ConfirmReplace(setIDs, onConfirm)
     end
 
     local expanded = LPL.AddonSetStore:CollectExpandedSets(setIDs)
-    local missing = self:CountMissingInSets(expanded)
+    local names = {}
+    local union = self:BuildUnionAddonMap(expanded)
+    for name in pairs(union) do
+        names[#names + 1] = name
+    end
+    local missingText = LPL.AddonSetStore:FormatMissingAddons(names)
 
     local label
     if #primary == 1 then
@@ -318,14 +323,9 @@ function LPL.AddonSetActivate:ConfirmReplace(setIDs, onConfirm)
     else
         label = string.format("%d selected sets", #primary)
     end
-    if missing > 0 then
-        label = label .. string.format(
-            "\n\nWarning: %d addon%s in the set%s %s not installed on this client.",
-            missing,
-            missing == 1 and "" or "s",
-            #expanded == 1 and "" or "s",
-            missing == 1 and "is" or "are"
-        )
+    if missingText then
+        local verb = missingText:find(",", 1, true) and "are" or "is"
+        label = label .. "\n\nWarning: " .. missingText .. " " .. verb .. " not installed on this client."
     end
 
     if not StaticPopupDialogs[REPLACE_DIALOG] then
